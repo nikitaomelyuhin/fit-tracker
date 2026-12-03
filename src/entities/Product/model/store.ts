@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { supabase } from '@/shared/supabase'
+import { toSearchKey } from '@/shared/lib/search'
 import { deleteWithUndo } from '@/shared/lib/toast'
 import { mapProduct } from '../helpers/mapProduct'
 import type { Product, ProductInput, ProductRow } from './types'
@@ -16,12 +17,12 @@ export const useProductStore = defineStore('product', {
   getters: {
     byNameAsc: (state): Product[] => [...state.items].sort((a, b) => a.name.localeCompare(b.name, 'ru')),
 
-    /** Поиск по подстроке в названии, без учёта регистра. */
+    /** Поиск по подстроке в названии, без учёта регистра и разницы между «е» и «ё». */
     search(): (query: string) => Product[] {
       return (query: string) => {
-        const q = query.trim().toLowerCase()
+        const q = toSearchKey(query)
         if (!q) return this.byNameAsc
-        return this.byNameAsc.filter((product) => product.name.toLowerCase().includes(q))
+        return this.byNameAsc.filter((product) => toSearchKey(product.name).includes(q))
       }
     },
 

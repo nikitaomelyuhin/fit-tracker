@@ -4,6 +4,7 @@ import { useWorkoutStore } from '@/entities/Workout'
 import { EXERCISE_CATEGORIES, exerciseCategoryLabel, type ExerciseCategory } from '@/shared/config/exercises'
 import { daysBetween, todayISO } from '@/shared/lib/date'
 import { pluralRu } from '@/shared/lib/plural'
+import { toSearchKey } from '@/shared/lib/search'
 import { showSaveError, showToast } from '@/shared/lib/toast'
 import { formatSet } from '../helpers/formatSet'
 import { sortByRecent } from '../helpers/sortByRecent'
@@ -75,9 +76,9 @@ export const useExercisePickerStore = defineStore('exercisePicker', {
           }
         })
 
-      const query = this.query.trim().toLowerCase()
+      const query = toSearchKey(this.query)
       if (query) {
-        const found = exercises.items.filter((exercise) => exercise.name.toLowerCase().includes(query))
+        const found = exercises.items.filter((exercise) => toSearchKey(exercise.name).includes(query))
         return [{ key: 'search', title: null, options: toOptions(found) }]
       }
       if (this.tab === 'core') return [{ key: 'core', title: null, options: toOptions(exercises.core) }]
