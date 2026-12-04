@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { supabase } from '@/shared/supabase'
+import { fetchAllPages } from '@/shared/lib/fetchAllPages'
 import { deleteWithUndo } from '@/shared/lib/toast'
 import { readCache, writeCache } from '@/shared/lib/offlineCache'
 import { isOfflineError } from '@/shared/lib/network'
@@ -225,10 +226,16 @@ export const useDiaryEntryStore = defineStore('diaryEntry', {
     async load() {
       this.loading = true
       this.error = null
-      const { data, error } = await supabase
-        .from('diary_entries')
-        .select('*')
-        .order('date', { ascending: false })
+      // Записей в дневнике больше 1000 — без постраничной загрузки Supabase обрезает историю.
+      const { data, error } = await fetchAllPages((from, to) =>
+        supabase
+          .from('diary_entries')
+          .select('*')
+          .order('date', { ascending: false })
+          .order('created_at')
+          .order('id')
+          .range(from, to),
+      )
       if (error) this.error = error.message
       else {
         this.items = (data as DiaryEntryRow[]).map(mapDiaryEntry)

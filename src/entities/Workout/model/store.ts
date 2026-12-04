@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { supabase } from '@/shared/supabase'
+import { fetchAllPages } from '@/shared/lib/fetchAllPages'
 import { readCache, writeCache } from '@/shared/lib/offlineCache'
 import { isOfflineError } from '@/shared/lib/network'
 import { deleteWithUndo } from '@/shared/lib/toast'
@@ -124,10 +125,15 @@ export const useWorkoutStore = defineStore('workout', {
     async load() {
       this.loading = true
       this.error = null
-      const { data, error } = await supabase
-        .from('workouts')
-        .select('*')
-        .order('date', { ascending: false })
+      const { data, error } = await fetchAllPages((from, to) =>
+        supabase
+          .from('workouts')
+          .select('*')
+          .order('date', { ascending: false })
+          .order('created_at')
+          .order('id')
+          .range(from, to),
+      )
       if (error) this.error = error.message
       else {
         this.items = (data as WorkoutRow[]).map(mapWorkout)

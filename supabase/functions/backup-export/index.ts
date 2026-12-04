@@ -16,6 +16,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const BACKUP_DIR = 'backups'
+const PAGE_SIZE = 1000
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') {
@@ -48,12 +49,24 @@ Deno.serve(async (req) => {
     kind: 'auto-backup',
   }
 
+  // Supabase отдаёт не больше 1000 строк за запрос и молча обрезает остальное —
+  // поэтому читаем постранично, с однозначной сортировкой по id.
   for (const table of tables) {
-    const { data, error } = await supabase.from(table).select('*').eq('user_id', userId)
-    if (error) {
-      return new Response(`Failed reading ${table}: ${error.message}`, { status: 500 })
+    const rows: unknown[] = []
+    for (let from = 0; ; from += PAGE_SIZE) {
+      const { data, error } = await supabase
+        .from(table)
+        .select('*')
+        .eq('user_id', userId)
+        .order('id')
+        .range(from, from + PAGE_SIZE - 1)
+      if (error) {
+        return new Response(`Failed reading ${table}: ${error.message}`, { status: 500 })
+      }
+      rows.push(...(data ?? []))
+      if (!data || data.length < PAGE_SIZE) break
     }
-    snapshot[table] = data
+    snapshot[table] = rows
   }
 
   const date = new Date().toISOString().slice(0, 10)

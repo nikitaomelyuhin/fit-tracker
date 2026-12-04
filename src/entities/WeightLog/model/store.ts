@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { supabase } from '@/shared/supabase'
+import { fetchAllPages } from '@/shared/lib/fetchAllPages'
 import { readCache, writeCache } from '@/shared/lib/offlineCache'
 import { isOfflineError } from '@/shared/lib/network'
 import { deleteWithUndo } from '@/shared/lib/toast'
@@ -239,10 +240,14 @@ export const useWeightLogStore = defineStore('weightLog', {
     async load() {
       this.loading = true
       this.error = null
-      const { data, error } = await supabase
-        .from('weight_logs')
-        .select('*')
-        .order('date', { ascending: true })
+      const { data, error } = await fetchAllPages((from, to) =>
+        supabase
+          .from('weight_logs')
+          .select('*')
+          .order('date', { ascending: true })
+          .order('id')
+          .range(from, to),
+      )
       if (error) this.error = error.message
       else {
         this.items = (data as WeightLogRow[]).map(mapWeightLog)
