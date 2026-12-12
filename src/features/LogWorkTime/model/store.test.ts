@@ -44,8 +44,8 @@ describe('Форма записи часов', () => {
 
   it('по умолчанию предлагает проект последней записи, но не архивный', () => {
     useWorkProjectStore().items = [
-      { id: 'site', name: 'Сайт', color: 0, archived: false },
-      { id: 'old', name: 'Старый', color: 1, archived: true },
+      { id: 'site', name: 'Сайт', color: 0, archived: false, goalMinutes: null },
+      { id: 'old', name: 'Старый', color: 1, archived: true, goalMinutes: null },
     ]
     const entries = useWorkEntryStore()
     entries.items = [{ id: 'a', date: TODAY, projectId: 'site', minutes: 60, note: null }]
@@ -56,6 +56,23 @@ describe('Форма записи часов', () => {
     entries.items.push({ id: 'b', date: TODAY, projectId: 'old', minutes: 30, note: null })
     form.prepare()
     expect(form.form.projectId).toBe('site') // архивный не подставляем — берём первый активный
+  })
+
+  it('показывает, сколько станет по цели проекта вместе с введённым', () => {
+    useWorkProjectStore().items = [{ id: 'site', name: 'Сайт', color: 0, archived: false, goalMinutes: 40 * 60 }]
+    // 39 ч накоплено раньше (за сегодня ничего — иначе упрёмся в «24 часа в сутках»).
+    useWorkEntryStore().items = [{ id: 'a', date: '2026-01-10', projectId: 'site', minutes: 39 * 60, note: null }]
+    const form = useLogWorkTimeStore()
+    form.setProject('site')
+    expect(form.projectGoal?.doneMinutes).toBe(39 * 60)
+    expect(form.projectGoal?.reached).toBe(false)
+
+    form.form.hours = '1,5'
+    expect(form.projectGoal?.doneMinutes).toBe(40.5 * 60)
+    expect(form.projectGoal?.reached).toBe(true)
+
+    form.setProject(NO_PROJECT)
+    expect(form.projectGoal).toBeNull()
   })
 
   it('без проектов — запись без проекта, чипов нет', () => {

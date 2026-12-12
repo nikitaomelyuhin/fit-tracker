@@ -150,7 +150,6 @@ import { useSessionStore } from '@/entities/Session'
 import { AddWeightForm } from '@/features/AddWeightEntry'
 import { WorkoutSessionForm } from '@/features/LogWorkoutSession'
 import { AddDiaryEntryForm } from '@/features/AddDiaryEntry'
-import { LogWorkTimeForm } from '@/features/LogWorkTime'
 import { ManageProductsPanel } from '@/features/ManageProducts'
 import { AddProgressPhotoForm } from '@/features/AddProgressPhoto'
 import { MarkCheatDayForm } from '@/features/MarkCheatDay'
@@ -191,6 +190,7 @@ const CalorieTrend = defineAsyncComponent(() =>
 )
 // Раздел «Работа» — отдельным куском: кто открыл фитнес, его не качает.
 const WorkTabContent = defineAsyncComponent(() => import('../WorkTabContent/WorkTabContent.vue'))
+const LogWorkTimeForm = defineAsyncComponent(() => import('@/features/LogWorkTime').then((m) => m.LogWorkTimeForm))
 
 const route = useRoute()
 const router = useRouter()

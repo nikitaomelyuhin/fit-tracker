@@ -24,7 +24,7 @@
           !cell.inMonth && $style.cellOutside,
           cell.isToday && $style.cellToday,
           cell.date === store.selectedDate && $style.cellSelected,
-          LIGHT_LEVELS.has(cell.level) && $style.cellLight,
+          cell.minutes > 0 && $style.cellFilled,
         ]"
         :style="cell.minutes ? { background: `var(${WORK_LEVEL_META[cell.level].token})` } : undefined"
         :aria-label="cellLabel(cell)"
@@ -84,14 +84,11 @@ import { WORK_LEVEL_META, WORK_LEVELS } from '@/shared/config/work'
 import { formatLongWithWeekday, formatMonthTitle } from '@/shared/lib/date'
 import { formatDuration, formatHours } from '@/shared/lib/duration'
 import { pluralRu } from '@/shared/lib/plural'
-import type { WorkLevel } from '@/shared/types/work'
 import { useWorkCalendarStore } from '../../model/store'
 import type { WorkCalendarCell } from '../../model/types'
 
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 const DAYS: [string, string, string] = ['день', 'дня', 'дней']
-/** На светлых ступенях шкалы число дня пишется тёмным — иначе не читается. */
-const LIGHT_LEVELS = new Set<WorkLevel>(['great', 'top'])
 
 const emit = defineEmits<{ log: [date: string] }>()
 
@@ -185,7 +182,7 @@ function cellLabel(cell: WorkCalendarCell): string {
   transition: border-color var(--duration-fast) var(--ease-out);
 }
 
-.cell-light {
+.cell-filled {
   color: var(--level-ink-dark);
 }
 

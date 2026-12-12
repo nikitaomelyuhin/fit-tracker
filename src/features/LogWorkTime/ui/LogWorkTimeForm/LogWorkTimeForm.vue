@@ -11,7 +11,13 @@
         aria-label="Проект"
         @update:model-value="store.setProject($event)"
       />
-      <p v-else :class="$style.hint">
+      <p v-if="store.projectGoal" :class="[$style.hint, store.projectGoal.reached && $style.reached]">
+        Цель проекта: {{ store.totalMinutes && !store.durationError ? 'станет ' : '' }}
+        {{ formatHours(store.projectGoal.doneMinutes) }} из {{ formatHours(store.projectGoal.goalMinutes) }} ч{{
+          store.projectGoal.reached ? ' — выполнена' : ''
+        }}
+      </p>
+      <p v-else-if="!store.projectOptions.length" :class="$style.hint">
         Проектов пока нет — их можно завести во вкладке «Проекты». А пока запись уйдёт без проекта.
       </p>
     </div>
@@ -58,7 +64,7 @@ import { computed } from 'vue'
 import { BaseButton, BaseChips, BaseTextField, DateChip, WorkLevelBadge } from '@/shared/ui'
 import { useFreshDate } from '@/shared/lib/freshDate'
 import { relativeDayLabel } from '@/shared/lib/date'
-import { formatDuration } from '@/shared/lib/duration'
+import { formatDuration, formatHours } from '@/shared/lib/duration'
 import { useLogWorkTimeStore } from '../../model/store'
 
 const emit = defineEmits<{ saved: [] }>()
@@ -111,6 +117,11 @@ async function onSubmit() {
   font-size: var(--font-size-s);
   color: var(--text-secondary);
   text-align: center;
+}
+
+.reached {
+  color: var(--success);
+  font-weight: 600;
 }
 
 .error {

@@ -1,11 +1,26 @@
 <template>
   <div :class="$style.panel">
     <form :class="$style.addRow" @submit.prevent="store.add()">
-      <BaseTextField v-model="store.form.name" aria-label="Название проекта" placeholder="Новый проект" enterkeyhint="done" />
+      <span :class="$style.addName">
+        <BaseTextField v-model="store.form.name" aria-label="Название проекта" placeholder="Новый проект" enterkeyhint="next" />
+      </span>
+      <span :class="$style.goalInput">
+        <BaseTextField
+          v-model="store.form.goal"
+          aria-label="Цель, часов всего"
+          placeholder="Цель"
+          inputmode="decimal"
+          enterkeyhint="done"
+        />
+        <span :class="$style.unit">ч всего</span>
+      </span>
       <BaseButton type="submit" :disabled="!store.canAdd">
         <AppIcon name="plus" />
         Добавить
       </BaseButton>
+      <p :class="[$style.goalHint, store.formGoalError && $style.goalError]">
+        {{ store.formGoalError ?? 'Цель — сколько часов всего отвести на проект. Можно не ставить.' }}
+      </p>
     </form>
 
     <ul v-if="store.activeRows.length" :class="$style.list">
@@ -15,7 +30,11 @@
         :row="row"
         :editing="store.editingId === row.project.id"
         :edit-name="store.editName"
+        :edit-goal="store.editGoal"
+        :goal-error="store.editGoalError"
+        :can-save="store.canSaveEdit"
         @update:edit-name="store.editName = $event"
+        @update:edit-goal="store.editGoal = $event"
         @edit="store.startEdit(row.project)"
         @save="store.saveEdit()"
         @cancel="store.cancelEdit()"
@@ -40,6 +59,9 @@
           :row="row"
           :editing="false"
           edit-name=""
+          edit-goal=""
+          :goal-error="null"
+          :can-save="false"
           @archive="store.toggleArchive(row.project)"
           @remove="store.remove(row.project.id)"
         />
@@ -67,10 +89,44 @@ const showArchived = ref(false)
   gap: var(--space-m);
 }
 
+/* Название на всю ширину, ниже — цель и кнопка: так помещается и на телефоне. */
 .add-row {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-items: center;
   gap: var(--space-s);
+}
+
+.add-name,
+.goal-hint {
+  grid-column: 1 / -1;
+}
+
+.goal-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.goal-input > :first-child {
+  width: var(--duration-input-width);
+  flex-shrink: 0;
+}
+
+.unit {
+  font-size: var(--font-size-s);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.goal-hint {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.goal-error {
+  color: var(--danger);
 }
 
 .list {

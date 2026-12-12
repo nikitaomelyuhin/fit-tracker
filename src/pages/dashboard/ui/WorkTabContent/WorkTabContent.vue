@@ -7,6 +7,9 @@
     <BaseCard title="Неделя">
       <WorkWeek />
     </BaseCard>
+    <BaseCard v-if="goals.hasGoals" title="Цели проектов">
+      <WorkProjectGoals />
+    </BaseCard>
   </template>
 
   <template v-else-if="tab === 'history'">
@@ -47,6 +50,7 @@ import { ManageWorkProjectsPanel } from '@/features/ManageWorkProjects'
 import { EditWorkScaleForm } from '@/features/EditWorkScale'
 import { WorkToday } from '@/widgets/WorkToday'
 import { WorkWeek } from '@/widgets/WorkWeek'
+import { WorkProjectGoals, useWorkProjectGoalsStore } from '@/widgets/WorkProjectGoals'
 import { WorkCalendar } from '@/widgets/WorkCalendar'
 import { WorkHistory } from '@/widgets/WorkHistory'
 import { AppIcon, BaseButton, BaseCard } from '@/shared/ui'
@@ -63,6 +67,9 @@ const WorkProjectChart = defineAsyncComponent(() =>
 /** Вкладки приложения «Работа». Сетку и переходы задаёт DashboardPage. */
 defineProps<{ tab: WorkTabKey }>()
 const emit = defineEmits<{ log: [date?: string] }>()
+
+/** Карточка целей — только если хоть у одного проекта цель задана. */
+const goals = useWorkProjectGoalsStore()
 
 const dayTitle = computed(() => {
   const text = formatLongWithWeekday(today.value)

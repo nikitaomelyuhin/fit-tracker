@@ -1,32 +1,56 @@
 import { defineStore } from 'pinia'
-import { useWorkProjectStore, type WorkProject } from '@/entities/WorkProject'
+import { goalProgress, parseProjectGoal, useWorkProjectStore, type WorkProject } from '@/entities/WorkProject'
 import { useWorkEntryStore } from '@/entities/WorkEntry'
 import { projectColorToken } from '@/shared/config/work'
+import { formatHours } from '@/shared/lib/duration'
 import { showSaveError, showToast } from '@/shared/lib/toast'
 import type { WorkProjectRowView } from './types'
 
 interface State {
-  form: { name: string }
-  /** Проект, который сейчас переименовывают, и черновик нового имени. */
+  /** Новый проект: название и цель в часах (пусто — без цели). */
+  form: { name: string; goal: string }
+  /** Проект, который сейчас правят, и черновики имени и цели. */
   editingId: string | null
   editName: string
+  editGoal: string
   submitting: boolean
 }
 
 function toRowView(project: WorkProject): WorkProjectRowView {
+  const totalMinutes = useWorkEntryStore().totalForProject(project.id)
   return {
     project,
     colorToken: projectColorToken(project.color),
-    totalMinutes: useWorkEntryStore().totalForProject(project.id),
+    totalMinutes,
+    goal: goalProgress(totalMinutes, project.goalMinutes),
   }
 }
 
+/** Цель для поля ввода: 2400 → «40», 750 → «12,5»; без цели — пусто. */
+function goalToInput(goalMinutes: number | null): string {
+  return goalMinutes ? formatHours(goalMinutes) : ''
+}
+
 export const useManageWorkProjectsStore = defineStore('manageWorkProjects', {
-  state: (): State => ({ form: { name: '' }, editingId: null, editName: '', submitting: false }),
+  state: (): State => ({
+    form: { name: '', goal: '' },
+    editingId: null,
+    editName: '',
+    editGoal: '',
+    submitting: false,
+  }),
 
   getters: {
-    isDirty: (state): boolean => state.form.name.trim() !== '' || state.editingId !== null,
-    canAdd: (state): boolean => state.form.name.trim() !== '' && !state.submitting,
+    isDirty: (state): boolean =>
+      state.form.name.trim() !== '' || state.form.goal.trim() !== '' || state.editingId !== null,
+    formGoalError: (state): string | null => parseProjectGoal(state.form.goal).error,
+    editGoalError: (state): string | null => (state.editingId ? parseProjectGoal(state.editGoal).error : null),
+    canAdd(state): boolean {
+      return state.form.name.trim() !== '' && !this.formGoalError && !state.submitting
+    },
+    canSaveEdit(state): boolean {
+      return state.editName.trim() !== '' && !this.editGoalError && !state.submitting
+    },
     activeRows: (): WorkProjectRowView[] => useWorkProjectStore().active.map(toRowView),
     archivedRows: (): WorkProjectRowView[] => useWorkProjectStore().archivedList.map(toRowView),
   },
@@ -36,36 +60,44 @@ export const useManageWorkProjectsStore = defineStore('manageWorkProjects', {
       if (!this.canAdd) return
       this.submitting = true
       const projects = useWorkProjectStore()
-      const saved = await projects.add(this.form.name)
+      const saved = await projects.add(this.form.name, parseProjectGoal(this.form.goal).goalMinutes)
       this.submitting = false
       if (!saved) {
         showSaveError(projects.error)
         return
       }
       this.form.name = ''
+      this.form.goal = ''
       showToast(`Проект «${saved.name}» добавлен`)
     },
 
     startEdit(project: WorkProject) {
       this.editingId = project.id
       this.editName = project.name
+      this.editGoal = goalToInput(project.goalMinutes)
     },
 
     cancelEdit() {
       this.editingId = null
       this.editName = ''
+      this.editGoal = ''
     },
 
+    /** Сохраняет только то, что поменялось: название и/или цель. */
     async saveEdit() {
       const id = this.editingId
-      if (!id) return
+      if (!id || !this.canSaveEdit) return
       const projects = useWorkProjectStore()
-      if (this.editName.trim() === projects.byId(id)?.name) {
-        this.cancelEdit()
-        return
-      }
+      const project = projects.byId(id)
+      if (!project) return
+      const goalMinutes = parseProjectGoal(this.editGoal).goalMinutes
+      const nameChanged = this.editName.trim() !== project.name
+      const goalChanged = goalMinutes !== project.goalMinutes
+
       this.submitting = true
-      const ok = await projects.rename(id, this.editName)
+      let ok = true
+      if (nameChanged) ok = await projects.rename(id, this.editName)
+      if (ok && goalChanged) ok = await projects.setGoal(id, goalMinutes)
       this.submitting = false
       if (!ok) {
         showSaveError(projects.error)

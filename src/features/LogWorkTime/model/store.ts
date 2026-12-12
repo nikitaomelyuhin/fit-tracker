@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { useWorkEntryStore } from '@/entities/WorkEntry'
-import { useWorkProjectStore } from '@/entities/WorkProject'
+import { goalProgress, useWorkProjectStore, type WorkGoalProgress } from '@/entities/WorkProject'
 import { useWorkSettingsStore } from '@/entities/WorkSettings'
 import { todayISO } from '@/shared/lib/date'
 import { formatHours, parseDuration, splitDuration } from '@/shared/lib/duration'
@@ -56,6 +56,15 @@ export const useLogWorkTimeStore = defineStore('logWorkTime', {
       if (total <= 0) return 'Укажи больше нуля'
       if (this.dayMinutes + total > MAX_DAY_MINUTES) return 'В сутках только 24 часа'
       return null
+    },
+
+    /** Цель выбранного проекта с учётом введённого — «станет 31,5 из 40 ч». Без цели — null. */
+    projectGoal(state): WorkGoalProgress | null {
+      if (state.form.projectId === NO_PROJECT) return null
+      const project = useWorkProjectStore().byId(state.form.projectId)
+      if (!project?.goalMinutes) return null
+      const added = this.durationError ? 0 : (this.totalMinutes ?? 0)
+      return goalProgress(useWorkEntryStore().totalForProject(project.id) + added, project.goalMinutes)
     },
 
     /** Чипы проектов: активные по алфавиту и «Без проекта» в конце. Проектов нет — пусто. */
@@ -122,6 +131,10 @@ export const useLogWorkTimeStore = defineStore('logWorkTime', {
       this.submitting = true
       const entries = useWorkEntryStore()
       const queuedBefore = entries.queue.length
+      // Эта запись закрывает цель проекта — скажем об этом вместо обычного «Часы записаны».
+      const goal = this.projectGoal
+      const closesGoal = goal != null && goal.reached && goal.doneMinutes - minutes < goal.goalMinutes
+      const projectName = useWorkProjectStore().nameOf(this.form.projectId)
       const ok = await entries.add({
         date: this.form.date,
         projectId: this.form.projectId === NO_PROJECT ? null : this.form.projectId,
@@ -133,7 +146,7 @@ export const useLogWorkTimeStore = defineStore('logWorkTime', {
       if (!ok) showSaveError(entries.error)
       else if (entries.queue.length > queuedBefore) {
         showToast('Нет сети — часы сохранены на телефоне, отправятся позже', { tone: 'info', durationMs: 5000 })
-      } else showToast('Часы записаны')
+      } else showToast(closesGoal ? `Цель «${projectName}» выполнена!` : 'Часы записаны')
       if (ok) this.reset()
       return ok
     },

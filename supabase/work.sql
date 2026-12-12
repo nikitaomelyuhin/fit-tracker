@@ -16,6 +16,12 @@ create table if not exists public.work_projects (
   unique (user_id, name)
 );
 
+-- goal_minutes: цель проекта — сколько часов всего на него отвести (бюджет, без сброса).
+-- null — проект без цели. Колонка добавлена позже, поэтому отдельной командой:
+-- если таблица уже создана, достаточно выполнить только её.
+alter table public.work_projects
+  add column if not exists goal_minutes int check (goal_minutes between 1 and 600000);
+
 -- ── Записи часов (много строк на дату) ────────────────────
 -- Удалили проект — записи остаются, но уже «без проекта».
 create table if not exists public.work_entries (

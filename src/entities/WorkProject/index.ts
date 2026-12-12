@@ -1,2 +1,3 @@
 export { useWorkProjectStore } from './model/store'
-export type { WorkProject } from './model/types'
+export { goalForecastDays, goalProgress, parseProjectGoal } from './helpers/goal'
+export type { WorkGoalProgress, WorkProject } from './model/types'

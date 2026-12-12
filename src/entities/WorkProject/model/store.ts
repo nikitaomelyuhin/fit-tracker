@@ -73,7 +73,7 @@ export const useWorkProjectStore = defineStore('workProject', {
       else this.items.push(saved)
     },
 
-    async add(rawName: string): Promise<WorkProject | null> {
+    async add(rawName: string, goalMinutes: number | null = null): Promise<WorkProject | null> {
       this.error = null
       const name = normalizeName(rawName)
       if (!name) return null
@@ -83,7 +83,7 @@ export const useWorkProjectStore = defineStore('workProject', {
       }
       const { data, error } = await supabase
         .from('work_projects')
-        .insert({ name, color: nextProjectColor(this.items) })
+        .insert({ name, color: nextProjectColor(this.items), goal_minutes: goalMinutes })
         .select()
         .single()
       if (error) {
@@ -106,6 +106,12 @@ export const useWorkProjectStore = defineStore('workProject', {
       return this.patch(id, { name })
     },
 
+    /** Цель «N часов всего»; null — убрать цель. */
+    async setGoal(id: string, goalMinutes: number | null): Promise<boolean> {
+      this.error = null
+      return this.patch(id, { goal_minutes: goalMinutes })
+    },
+
     /** В архив и обратно. Из архива проект возвращается со своим цветом, если тот не занят. */
     async setArchived(id: string, archived: boolean): Promise<boolean> {
       this.error = null
@@ -117,7 +123,10 @@ export const useWorkProjectStore = defineStore('workProject', {
       return this.patch(id, { archived, color })
     },
 
-    async patch(id: string, patch: Partial<Pick<WorkProjectRow, 'name' | 'color' | 'archived'>>): Promise<boolean> {
+    async patch(
+      id: string,
+      patch: Partial<Pick<WorkProjectRow, 'name' | 'color' | 'archived' | 'goal_minutes'>>,
+    ): Promise<boolean> {
       const { data, error } = await supabase.from('work_projects').update(patch).eq('id', id).select().single()
       if (error) {
         this.error = error.message

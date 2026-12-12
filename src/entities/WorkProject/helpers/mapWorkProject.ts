@@ -7,5 +7,6 @@ export function mapWorkProject(row: WorkProjectRow): WorkProject {
     name: row.name,
     color: row.color ?? null,
     archived: Boolean(row.archived),
+    goalMinutes: row.goal_minutes ?? null,
   }
 }
