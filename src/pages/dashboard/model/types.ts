@@ -1,14 +1,28 @@
 import type { AppIconName } from '@/shared/types/icon'
 
-export type DashboardTabKey = 'today' | 'nutrition' | 'workouts' | 'progress' | 'photos'
+/** Приложения внутри одного: фитнес и рабочие часы. У каждого свои вкладки. */
+export type AppKey = 'fit' | 'work'
 
-export interface DashboardTab {
-  key: DashboardTabKey
+export type FitTabKey = 'today' | 'nutrition' | 'workouts' | 'progress' | 'photos'
+export type WorkTabKey = 'today' | 'history' | 'charts' | 'projects'
+export type DashboardTabKey = FitTabKey | WorkTabKey
+
+export interface DashboardTab<K extends DashboardTabKey = DashboardTabKey> {
+  key: K
   label: string
   icon: AppIconName
+}
+
+export interface DashboardApp {
+  key: AppKey
+  label: string
+  description: string
+  icon: AppIconName
+  /** Имя маршрута приложения (вкладка — параметр :tab). */
+  routeName: 'dashboard' | 'work'
 }
 
 export type NutritionView = 'diary' | 'products'
 
 /** Шторка ввода, открытая поверх экрана. */
-export type DashboardSheet = 'weight' | 'food'
+export type DashboardSheet = 'weight' | 'food' | 'work'

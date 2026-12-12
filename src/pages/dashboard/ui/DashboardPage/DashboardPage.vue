@@ -11,10 +11,12 @@
       />
     </div>
     <div :class="$style.shell">
-      <DashboardSidebar :tabs="DASHBOARD_TABS" :active="activeTab" @select="selectTab" />
+      <DashboardSidebar :app="app" :tabs="tabs" :active="activeTab" @select="selectTab" @switch-app="switchApp" />
 
       <div :class="$style.main">
-        <DashboardHeader :title="activeTabLabel" @sign-out="onSignOut" />
+        <!-- На телефоне шапки и боковой панели нет — переключатель приложений сверху экрана. -->
+        <AppSwitcher :class="$style.mobileSwitcher" :active="app" @select="switchApp" />
+        <DashboardHeader :title="activeTabLabel" :show-export="app === 'fit'" @sign-out="onSignOut" />
 
         <div v-if="sync.loading && sync.loadedOnce" :class="$style.refreshBar" />
 
@@ -31,8 +33,10 @@
         </div>
 
         <Transition v-else :enter-active-class="$style.tabEnterActive" mode="out-in">
-          <div :key="activeTab" :class="$style.content">
-            <template v-if="activeTab === 'today'">
+          <div :key="`${app}:${activeTab}`" :class="$style.content">
+            <WorkTabContent v-if="app === 'work'" :tab="workTab" @log="sheets.openWork($event)" />
+
+            <template v-else-if="activeTab === 'today'">
               <p :class="$style.todayDate">{{ todayTitle }}</p>
               <BaseCard title="Питание" :class="$style.wide">
                 <TodayNutrition @add="sheets.openFood($event)" />
@@ -120,7 +124,7 @@
       </div>
     </div>
 
-    <DashboardBottomNav :tabs="DASHBOARD_TABS" :active="activeTab" @select="selectTab" />
+    <DashboardBottomNav :tabs="tabs" :active="activeTab" @select="selectTab" />
 
     <BaseSheet :open="sheets.active === 'weight'" title="Вес" @close="sheets.close()">
       <AddWeightForm @saved="sheets.close()" />
@@ -133,16 +137,20 @@
     >
       <AddDiaryEntryForm @saved="sheets.close()" />
     </BaseSheet>
+    <BaseSheet :open="sheets.active === 'work'" title="Рабочие часы" @close="sheets.close()">
+      <LogWorkTimeForm @saved="sheets.close()" />
+    </BaseSheet>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/entities/Session'
 import { AddWeightForm } from '@/features/AddWeightEntry'
 import { WorkoutSessionForm } from '@/features/LogWorkoutSession'
 import { AddDiaryEntryForm } from '@/features/AddDiaryEntry'
+import { LogWorkTimeForm } from '@/features/LogWorkTime'
 import { ManageProductsPanel } from '@/features/ManageProducts'
 import { AddProgressPhotoForm } from '@/features/AddProgressPhoto'
 import { MarkCheatDayForm } from '@/features/MarkCheatDay'
@@ -162,9 +170,12 @@ import { formatLongWithWeekday } from '@/shared/lib/date'
 import { today } from '@/shared/lib/today'
 import { useDashboardSyncStore } from '../../model/store'
 import { useDashboardSheetsStore } from '../../model/sheets'
-import type { DashboardTabKey, NutritionView } from '../../model/types'
-import { DASHBOARD_TABS, NUTRITION_VIEWS } from '../../config/tabs'
+import { useDashboardAppStore } from '../../model/app'
+import type { AppKey, DashboardTab, DashboardTabKey, NutritionView, WorkTabKey } from '../../model/types'
+import { FIT_TABS, NUTRITION_VIEWS, WORK_TABS } from '../../config/tabs'
+import { DASHBOARD_APPS } from '../../config/apps'
 import DashboardSidebar from '../DashboardSidebar/DashboardSidebar.vue'
+import AppSwitcher from '../AppSwitcher/AppSwitcher.vue'
 import DashboardHeader from '../DashboardHeader/DashboardHeader.vue'
 import DashboardBottomNav from '../DashboardBottomNav/DashboardBottomNav.vue'
 
@@ -178,19 +189,38 @@ const PaceForecast = defineAsyncComponent(() =>
 const CalorieTrend = defineAsyncComponent(() =>
   import('@/widgets/CalorieTrend').then((m) => m.CalorieTrend),
 )
+// Раздел «Работа» — отдельным куском: кто открыл фитнес, его не качает.
+const WorkTabContent = defineAsyncComponent(() => import('../WorkTabContent/WorkTabContent.vue'))
 
 const route = useRoute()
 const router = useRouter()
+
+/** Фитнес или работа — по маршруту: /today… или /work/today… */
+const app = computed<AppKey>(() => (route.name === 'work' ? 'work' : 'fit'))
+const tabs = computed<DashboardTab[]>(() => (app.value === 'work' ? WORK_TABS : FIT_TABS))
 const activeTab = computed<DashboardTabKey>(
   () => (route.params.tab as DashboardTabKey) || 'today',
 )
+const workTab = computed(() => activeTab.value as WorkTabKey)
 const activeTabLabel = computed(
-  () => DASHBOARD_TABS.find((tab) => tab.key === activeTab.value)?.label ?? 'Fit Tracker',
+  () => tabs.value.find((tab) => tab.key === activeTab.value)?.label ?? 'Fit Tracker',
 )
 
-function selectTab(tab: DashboardTabKey) {
-  router.push({ name: 'dashboard', params: { tab } })
+function routeNameOf(key: AppKey) {
+  return DASHBOARD_APPS.find((item) => item.key === key)?.routeName ?? 'dashboard'
 }
+
+function selectTab(tab: DashboardTabKey) {
+  router.push({ name: routeNameOf(app.value), params: { tab } })
+}
+
+function switchApp(key: AppKey) {
+  router.push({ name: routeNameOf(key), params: { tab: 'today' } })
+}
+
+// Иконка PWA и корень сайта ведут в приложение, открытое последним.
+const appStore = useDashboardAppStore()
+watch(app, (key) => appStore.remember(key), { immediate: true })
 
 /** «Вторник, 17 ноября» — шапка экрана «Сегодня». */
 const todayTitle = computed(() => {
@@ -351,6 +381,17 @@ async function onSignOut() {
 
 .wide {
   grid-column: 1 / -1;
+}
+
+.mobile-switcher {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .mobile-switcher {
+    display: block;
+    align-self: flex-start;
+  }
 }
 
 .today-date {

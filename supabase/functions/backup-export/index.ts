@@ -42,7 +42,19 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   )
 
-  const tables = ['weight_logs', 'measurements', 'workouts', 'exercises', 'products', 'diary_entries', 'cheat_days'] as const
+  const tables = [
+    'weight_logs',
+    'measurements',
+    'workouts',
+    'exercises',
+    'products',
+    'diary_entries',
+    'cheat_days',
+    // Раздел «Работа» (supabase/work.sql).
+    'work_projects',
+    'work_entries',
+    'work_settings',
+  ] as const
   const snapshot: Record<string, unknown> = {
     exportedAt: new Date().toISOString(),
     app: 'fit-tracker',

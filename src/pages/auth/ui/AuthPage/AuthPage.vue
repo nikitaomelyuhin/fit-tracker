@@ -33,12 +33,14 @@ import { BaseButton, BaseCard, BaseTextField } from '@/shared/ui'
 const session = useSessionStore()
 const router = useRouter()
 
+// «/» сам ведёт в раздел, открытый последним (фитнес или работа).
+// Маршрут по имени без параметра tab тут не годится: vue-router падает «Missing required param».
 async function onSignIn() {
-  if (await session.signIn()) router.push({ name: 'dashboard' })
+  if (await session.signIn()) router.push('/')
 }
 
 async function onSignUp() {
-  if (await session.signUp()) router.push({ name: 'dashboard' })
+  if (await session.signUp()) router.push('/')
 }
 </script>
 

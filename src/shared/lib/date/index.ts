@@ -65,6 +65,58 @@ export function currentWeekStartISO(): string {
   return weekStartFor(todayISO())
 }
 
+/** ISO-дата понедельника недели, содержащей дату (обычная неделя пн → вс). */
+export function mondayOf(dateISO: string): string {
+  const d = dayjs(dateISO)
+  const offset = (d.day() + 6) % 7 // 1 = понедельник
+  return d.subtract(offset, 'day').format('YYYY-MM-DD')
+}
+
+/** Все даты от from до to включительно (ISO). Пусто, если from > to. */
+export function datesInRange(fromISO: string, toISO: string): string[] {
+  const dates: string[] = []
+  for (let date = fromISO; date <= toISO; date = addDays(date, 1)) dates.push(date)
+  return dates
+}
+
+const WEEKDAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
+
+/** Короткий день недели: «Пн». */
+export function weekdayShort(dateISO: string): string {
+  return WEEKDAYS_SHORT[dayjs(dateISO).day()]
+}
+
+const MONTHS_NOMINATIVE = [
+  'Январь',
+  'Февраль',
+  'Март',
+  'Апрель',
+  'Май',
+  'Июнь',
+  'Июль',
+  'Август',
+  'Сентябрь',
+  'Октябрь',
+  'Ноябрь',
+  'Декабрь',
+]
+
+/** Месяц даты в виде YYYY-MM. */
+export function monthOf(dateISO: string): string {
+  return dateISO.slice(0, 7)
+}
+
+/** Сдвинуть месяц (YYYY-MM) на n месяцев. */
+export function addMonths(month: string, count: number): string {
+  return dayjs(`${month}-01`).add(count, 'month').format('YYYY-MM')
+}
+
+/** «Декабрь 2026» — заголовок календаря месяца. */
+export function formatMonthTitle(month: string): string {
+  const d = dayjs(`${month}-01`)
+  return `${MONTHS_NOMINATIVE[d.month()]} ${d.year()}`
+}
+
 /** «Сегодня» / «Вчера» / «Завтра», иначе «30 авг» — для чипов дат в формах. */
 export function relativeDayLabel(dateISO: string): string {
   const diff = daysBetween(todayISO(), dateISO)

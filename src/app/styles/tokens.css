@@ -116,6 +116,38 @@
   /* Крупное поле ввода (вес в шторке). */
   --font-size-display: 40px;
 
+  /* ── Раздел «Работа» ── */
+  /* Шкала дня: одна синяя шкала, чем светлее — тем продуктивнее день (ниже минимума → топ).
+     Проверена на тёмном фоне: монотонная яркость, самый тёмный шаг ≥ 2:1 к --bg-surface. */
+  --level-none: var(--bg-elevated);
+  --level-below: #1757ac;
+  --level-min: #2370cd;
+  --level-good: #338ced;
+  --level-great: #6aabf1;
+  --level-top: #b6d5f8;
+  /* Текст поверх светлых ступеней шкалы (отлично, топ). */
+  --level-ink-dark: #0f1115;
+
+  /* Цвета проектов: 8 различимых (в т.ч. при дальтонизме) тонов в фиксированном порядке. */
+  --project-1: #338ced;
+  --project-2: #e76624;
+  --project-3: #00a888;
+  --project-4: #d28e05;
+  --project-5: #e24d8b;
+  --project-6: #0aac23;
+  --project-7: #9887ef;
+  --project-8: #eb6263;
+  /* Проект без цвета (девятый и дальше) и записи «без проекта». */
+  --project-none: #6b7385;
+
+  --swatch-size: 10px;
+  --swatch-square-radius: 2px;
+  --calendar-cell-min: 36px;
+  --level-scale-height: 10px;
+  --app-menu-width: 280px;
+  --duration-input-width: 96px;
+  --share-bar-height: 6px;
+
   /* Слои. */
   --z-nav: 20;
   --z-progress: 30;

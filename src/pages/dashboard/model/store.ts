@@ -7,6 +7,10 @@ import { useProductStore, type Product } from '@/entities/Product'
 import { useDiaryEntryStore, type DiaryEntry } from '@/entities/DiaryEntry'
 import { useProgressPhotoStore } from '@/entities/ProgressPhoto'
 import { useCheatDayStore, type CheatDay } from '@/entities/CheatDay'
+import { useWorkEntryStore, type WorkEntry } from '@/entities/WorkEntry'
+import { useWorkProjectStore, type WorkProject } from '@/entities/WorkProject'
+import { useWorkSettingsStore } from '@/entities/WorkSettings'
+import type { WorkThresholds } from '@/shared/types/work'
 import { readCache, writeCache } from '@/shared/lib/offlineCache'
 import { isOfflineError } from '@/shared/lib/network'
 
@@ -36,6 +40,9 @@ function bindLocalCache(): boolean {
   const products = useProductStore()
   const diary = useDiaryEntryStore()
   const cheatDays = useCheatDayStore()
+  const workEntries = useWorkEntryStore()
+  const workProjects = useWorkProjectStore()
+  const workSettings = useWorkSettingsStore()
 
   const cachedWeight = readCache<WeightLog[]>('weight')
   const cachedWorkouts = readCache<Workout[]>('workouts')
@@ -43,6 +50,9 @@ function bindLocalCache(): boolean {
   const cachedProducts = readCache<Product[]>('products')
   const cachedDiary = readCache<DiaryEntry[]>('diary')
   const cachedCheatDays = readCache<CheatDay[]>('cheat-days')
+  const cachedWorkEntries = readCache<WorkEntry[]>('work-entries')
+  const cachedWorkProjects = readCache<WorkProject[]>('work-projects')
+  const cachedWorkScale = readCache<WorkThresholds>('work-scale')
 
   if (cachedWeight && !weightLog.items.length) weightLog.items = cachedWeight
   if (cachedWorkouts && !workouts.items.length) workouts.items = cachedWorkouts
@@ -50,6 +60,9 @@ function bindLocalCache(): boolean {
   if (cachedProducts && !products.items.length) products.items = cachedProducts
   if (cachedDiary && !diary.items.length) diary.items = cachedDiary
   if (cachedCheatDays && !cheatDays.items.length) cheatDays.items = cachedCheatDays
+  if (cachedWorkEntries && !workEntries.items.length) workEntries.items = cachedWorkEntries
+  if (cachedWorkProjects && !workProjects.items.length) workProjects.items = cachedWorkProjects
+  if (cachedWorkScale) workSettings.thresholds = cachedWorkScale
 
   watch(() => weightLog.items, (items) => writeCache('weight', items), { deep: true })
   watch(() => workouts.items, (items) => writeCache('workouts', items), { deep: true })
@@ -57,8 +70,11 @@ function bindLocalCache(): boolean {
   watch(() => products.items, (items) => writeCache('products', items), { deep: true })
   watch(() => diary.items, (items) => writeCache('diary', items), { deep: true })
   watch(() => cheatDays.items, (items) => writeCache('cheat-days', items), { deep: true })
+  watch(() => workEntries.items, (items) => writeCache('work-entries', items), { deep: true })
+  watch(() => workProjects.items, (items) => writeCache('work-projects', items), { deep: true })
+  watch(() => workSettings.thresholds, (thresholds) => writeCache('work-scale', thresholds), { deep: true })
 
-  return Boolean(cachedWeight || cachedWorkouts || cachedDiary)
+  return Boolean(cachedWeight || cachedWorkouts || cachedDiary || cachedWorkEntries)
 }
 
 export const useDashboardSyncStore = defineStore('dashboardSync', {
@@ -66,7 +82,8 @@ export const useDashboardSyncStore = defineStore('dashboardSync', {
 
   actions: {
     /**
-     * Отправляет накопленное офлайн (вес, тренировки, упражнения, еда) и грузит все данные дашборда.
+     * Отправляет накопленное офлайн (вес, тренировки, упражнения, еда, рабочие часы) и грузит
+     * все данные обоих приложений — переключение между фитнесом и работой мгновенное.
      * Параллельные вызовы склеиваются в один запрос.
      */
     loadAll(): Promise<void> {
@@ -81,11 +98,29 @@ export const useDashboardSyncStore = defineStore('dashboardSync', {
       const workouts = useWorkoutStore()
       const exercises = useExerciseStore()
       const diary = useDiaryEntryStore()
-      const stores = [weightLog, workouts, exercises, useProductStore(), diary, useProgressPhotoStore(), useCheatDayStore()]
+      const workEntries = useWorkEntryStore()
+      const stores = [
+        weightLog,
+        workouts,
+        exercises,
+        useProductStore(),
+        diary,
+        useProgressPhotoStore(),
+        useCheatDayStore(),
+        workEntries,
+        useWorkProjectStore(),
+        useWorkSettingsStore(),
+      ]
 
       this.loading = true
       // Сначала отправляем сохранённое без сети, потом грузим — чтобы загрузка уже включала его.
-      inFlight = Promise.all([weightLog.flushQueue(), workouts.flushQueue(), exercises.flushQueue(), diary.flushQueue()])
+      inFlight = Promise.all([
+        weightLog.flushQueue(),
+        workouts.flushQueue(),
+        exercises.flushQueue(),
+        diary.flushQueue(),
+        workEntries.flushQueue(),
+      ])
         .then(() => Promise.all(stores.map((store) => store.load())))
         .then(() => {
           const errors = stores.map((store) => store.error).filter((error): error is string => Boolean(error))

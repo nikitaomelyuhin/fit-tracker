@@ -1,0 +1,84 @@
+<template>
+  <template v-if="tab === 'today'">
+    <p :class="$style.dayTitle">{{ dayTitle }}</p>
+    <BaseCard title="Сегодня">
+      <WorkToday @log="emit('log')" />
+    </BaseCard>
+    <BaseCard title="Неделя">
+      <WorkWeek />
+    </BaseCard>
+  </template>
+
+  <template v-else-if="tab === 'history'">
+    <BaseButton :class="$style.wide" @click="emit('log')">
+      <AppIcon name="plus" />
+      Записать часы
+    </BaseButton>
+    <BaseCard title="Календарь">
+      <WorkCalendar @log="emit('log', $event)" />
+    </BaseCard>
+    <BaseCard title="Записи">
+      <WorkHistory />
+    </BaseCard>
+  </template>
+
+  <template v-else-if="tab === 'charts'">
+    <BaseCard title="Часы по дням" :class="$style.wide">
+      <WorkDailyChart />
+    </BaseCard>
+    <BaseCard title="По проектам" :class="$style.wide">
+      <WorkProjectChart />
+    </BaseCard>
+  </template>
+
+  <template v-else-if="tab === 'projects'">
+    <BaseCard title="Проекты">
+      <ManageWorkProjectsPanel />
+    </BaseCard>
+    <BaseCard title="Шкала дня">
+      <EditWorkScaleForm />
+    </BaseCard>
+  </template>
+</template>
+
+<script setup lang="ts">
+import { computed, defineAsyncComponent } from 'vue'
+import { ManageWorkProjectsPanel } from '@/features/ManageWorkProjects'
+import { EditWorkScaleForm } from '@/features/EditWorkScale'
+import { WorkToday } from '@/widgets/WorkToday'
+import { WorkWeek } from '@/widgets/WorkWeek'
+import { WorkCalendar } from '@/widgets/WorkCalendar'
+import { WorkHistory } from '@/widgets/WorkHistory'
+import { AppIcon, BaseButton, BaseCard } from '@/shared/ui'
+import { formatLongWithWeekday } from '@/shared/lib/date'
+import { today } from '@/shared/lib/today'
+import type { WorkTabKey } from '../../model/types'
+
+// Графики (echarts) грузим лениво — как и в фитнесе.
+const WorkDailyChart = defineAsyncComponent(() => import('@/widgets/WorkDailyChart').then((m) => m.WorkDailyChart))
+const WorkProjectChart = defineAsyncComponent(() =>
+  import('@/widgets/WorkProjectChart').then((m) => m.WorkProjectChart),
+)
+
+/** Вкладки приложения «Работа». Сетку и переходы задаёт DashboardPage. */
+defineProps<{ tab: WorkTabKey }>()
+const emit = defineEmits<{ log: [date?: string] }>()
+
+const dayTitle = computed(() => {
+  const text = formatLongWithWeekday(today.value)
+  return text.charAt(0).toUpperCase() + text.slice(1)
+})
+</script>
+
+<style module>
+.wide {
+  grid-column: 1 / -1;
+}
+
+.day-title {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-l);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+</style>

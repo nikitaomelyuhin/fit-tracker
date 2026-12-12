@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useAddDiaryEntryStore } from '@/features/AddDiaryEntry'
 import { useAddWeightStore } from '@/features/AddWeightEntry'
+import { useLogWorkTimeStore } from '@/features/LogWorkTime'
 import type { MealType } from '@/shared/config/nutrition'
 import type { DashboardSheet } from './types'
 
@@ -25,6 +26,14 @@ export const useDashboardSheetsStore = defineStore('dashboardSheets', {
     openFood(mealType?: MealType) {
       useAddDiaryEntryStore().prepare(mealType)
       this.active = 'food'
+    },
+
+    /** Записать рабочие часы; с датой — за конкретный день (из календаря). */
+    openWork(date?: string) {
+      const form = useLogWorkTimeStore()
+      form.prepare()
+      if (date) form.setDate(date)
+      this.active = 'work'
     },
 
     close() {

@@ -21,3 +21,8 @@ export type AppIconName =
   | 'flame'
   | 'search'
   | 'edit'
+  | 'briefcase'
+  | 'folder'
+  | 'chevronsUpDown'
+  | 'archive'
+  | 'undo'

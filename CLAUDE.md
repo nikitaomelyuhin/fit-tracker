@@ -2,7 +2,8 @@ These rules are strict and must always be followed when generating or modifying 
 
 PROJECT
 --------------------------------------------------
-Fit Tracker — личное веб-приложение (SPA) для ежедневного ввода веса, замеров тела и тренировок.
+Fit Tracker — личное веб-приложение (SPA) для ежедневного ввода веса, замеров тела и тренировок,
+а также рабочих часов: два «приложения» (Фитнес / Работа) с переключателем, у каждого свои вкладки.
 Данные хранятся в Supabase (Postgres) и доступны с любого устройства. Установка как PWA.
 
 Stack: Vue 3 (script setup, TS) + Vite + Pinia + vue-router + Supabase + ECharts (vue-echarts) + dayjs.

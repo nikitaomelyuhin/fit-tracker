@@ -1,16 +1,24 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useSessionStore } from '@/entities/Session'
-import { DashboardPage } from '@/pages/dashboard'
+import { DashboardPage, useDashboardAppStore } from '@/pages/dashboard'
 import { AuthPage } from '@/pages/auth'
 
 const routes: RouteRecordRaw[] = [
-  { path: '/', redirect: '/today' },
+  // Корень (и иконка PWA) — в приложение, открытое последним: фитнес или работа.
+  { path: '/', redirect: () => useDashboardAppStore().homePath },
   // Старые адреса вкладок (закладки, установленная PWA) ведут на новые.
   { path: '/weight', redirect: '/today' },
   { path: '/analytics', redirect: '/progress' },
   {
     path: '/:tab(today|nutrition|workouts|progress|photos)',
     name: 'dashboard',
+    component: DashboardPage,
+    meta: { requiresAuth: true },
+  },
+  { path: '/work', redirect: '/work/today' },
+  {
+    path: '/work/:tab(today|history|charts|projects)',
+    name: 'work',
     component: DashboardPage,
     meta: { requiresAuth: true },
   },
@@ -29,6 +37,6 @@ export const router = createRouter({
 router.beforeEach((to) => {
   const session = useSessionStore()
   if (to.meta.requiresAuth && !session.isAuthenticated) return { name: 'auth' }
-  if (to.name === 'auth' && session.isAuthenticated) return '/today'
+  if (to.name === 'auth' && session.isAuthenticated) return useDashboardAppStore().homePath
   return true
 })

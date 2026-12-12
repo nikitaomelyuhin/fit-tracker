@@ -1,6 +1,6 @@
 <template>
   <aside :class="$style.sidebar">
-    <div :class="$style.brand">Fit Tracker</div>
+    <AppSwitcher :active="app" @select="emit('switch-app', $event)" />
     <nav :class="$style.nav">
       <button
         v-for="tab in tabs"
@@ -19,10 +19,11 @@
 
 <script setup lang="ts">
 import { AppIcon } from '@/shared/ui'
-import type { DashboardTab, DashboardTabKey } from '../../model/types'
+import type { AppKey, DashboardTab, DashboardTabKey } from '../../model/types'
+import AppSwitcher from '../AppSwitcher/AppSwitcher.vue'
 
-defineProps<{ tabs: DashboardTab[]; active: DashboardTabKey }>()
-const emit = defineEmits<{ select: [tab: DashboardTabKey] }>()
+defineProps<{ app: AppKey; tabs: DashboardTab[]; active: DashboardTabKey }>()
+const emit = defineEmits<{ select: [tab: DashboardTabKey]; 'switch-app': [app: AppKey] }>()
 </script>
 
 <style module>
@@ -37,13 +38,6 @@ const emit = defineEmits<{ select: [tab: DashboardTabKey] }>()
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-l);
   padding: var(--space-m);
-}
-
-.brand {
-  font-size: var(--font-size-l);
-  font-weight: 700;
-  color: var(--text-primary);
-  padding: var(--space-xs) var(--space-s);
 }
 
 .nav {

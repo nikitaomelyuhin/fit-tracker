@@ -4,6 +4,9 @@ import { useAddDiaryEntryStore } from '@/features/AddDiaryEntry'
 import { useLogWorkoutStore } from '@/features/LogWorkoutSession'
 import { useManageProductsStore } from '@/features/ManageProducts'
 import { useAddProgressPhotoStore } from '@/features/AddProgressPhoto'
+import { useLogWorkTimeStore } from '@/features/LogWorkTime'
+import { useManageWorkProjectsStore } from '@/features/ManageWorkProjects'
+import { useEditWorkScaleStore } from '@/features/EditWorkScale'
 
 /** Как часто перепроверять, можно ли уже применить скачанное обновление. */
 const RETRY_MS = 5_000
@@ -16,6 +19,9 @@ function hasUnsavedInput(): boolean {
     useLogWorkoutStore().isDirty,
     useManageProductsStore().isDirty,
     useAddProgressPhotoStore().isDirty,
+    useLogWorkTimeStore().isDirty,
+    useManageWorkProjectsStore().isDirty,
+    useEditWorkScaleStore().hasUnsavedInput,
   ].some(Boolean)
 }
 

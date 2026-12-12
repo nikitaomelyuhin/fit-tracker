@@ -2,7 +2,7 @@
   <header :class="$style.header">
     <h1 :class="$style.title">{{ title }}</h1>
     <div :class="$style.actions">
-      <ExportReportButton />
+      <ExportReportButton v-if="showExport" />
       <BaseButton variant="ghost" :disabled="sync.loading" @click="sync.loadAll()">
         <AppIcon name="refresh" :class="sync.loading && $style.spinning" />
         {{ sync.loading ? 'Обновляю…' : 'Обновить' }}
@@ -20,7 +20,8 @@ import { ExportReportButton } from '@/features/ExportReport'
 import { AppIcon, BaseButton } from '@/shared/ui'
 import { useDashboardSyncStore } from '../../model/store'
 
-defineProps<{ title: string }>()
+/** showExport — отчёт есть только у фитнеса. */
+defineProps<{ title: string; showExport?: boolean }>()
 const emit = defineEmits<{ 'sign-out': [] }>()
 
 const sync = useDashboardSyncStore()
