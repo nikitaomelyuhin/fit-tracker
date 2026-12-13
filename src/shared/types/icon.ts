@@ -16,6 +16,7 @@ export type AppIconName =
   | 'chevronRight'
   | 'chevronDown'
   | 'calendar'
+  | 'weeks'
   | 'trash'
   | 'filter'
   | 'flame'

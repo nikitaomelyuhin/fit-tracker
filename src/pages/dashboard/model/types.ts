@@ -4,7 +4,7 @@ import type { AppIconName } from '@/shared/types/icon'
 export type AppKey = 'fit' | 'work'
 
 export type FitTabKey = 'today' | 'nutrition' | 'workouts' | 'progress' | 'photos'
-export type WorkTabKey = 'today' | 'history' | 'charts' | 'projects'
+export type WorkTabKey = 'today' | 'history' | 'weeks' | 'charts' | 'projects'
 export type DashboardTabKey = FitTabKey | WorkTabKey
 
 export interface DashboardTab<K extends DashboardTabKey = DashboardTabKey> {

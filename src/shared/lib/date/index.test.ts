@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, datesInRange, daysBetween, mondayOf, weekStartFor } from './index'
+import { addDays, addMonths, datesInRange, daysBetween, formatWeekRange, mondayOf, weekStartFor } from './index'
 
 describe('даты', () => {
   it('неделя начинается со среды', () => {
@@ -32,5 +32,13 @@ describe('даты', () => {
   it('addMonths переходит через год', () => {
     expect(addMonths('2026-12', 1)).toBe('2027-01')
     expect(addMonths('2026-01', -1)).toBe('2025-12')
+  })
+
+  it('подпись недели: один месяц, стык месяцев, прошлый год', () => {
+    expect(formatWeekRange('2026-12-07', '2026-12-13')).toBe('7–13 дек')
+    expect(formatWeekRange('2026-11-30', '2026-12-13')).toBe('30 ноя – 6 дек')
+    expect(formatWeekRange('2025-12-22', '2026-12-13')).toBe('22–28 дек 2025')
+    // Неделя на стыке лет считается по воскресенью.
+    expect(formatWeekRange('2026-12-28', '2027-01-02')).toBe('28 дек – 3 янв')
   })
 })

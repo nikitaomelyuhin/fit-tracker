@@ -11,3 +11,14 @@ export interface WorkThresholds {
   great: number
   top: number
 }
+
+/** День в полоске недели: часы и уровень по шкале. */
+export interface WorkStripDay {
+  date: string
+  /** «Пн». */
+  weekday: string
+  minutes: number
+  level: WorkLevel
+  isToday: boolean
+  isFuture: boolean
+}

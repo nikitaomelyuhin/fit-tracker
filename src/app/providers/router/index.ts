@@ -17,7 +17,7 @@ const routes: RouteRecordRaw[] = [
   },
   { path: '/work', redirect: '/work/today' },
   {
-    path: '/work/:tab(today|history|charts|projects)',
+    path: '/work/:tab(today|history|weeks|charts|projects)',
     name: 'work',
     component: DashboardPage,
     meta: { requiresAuth: true },

@@ -4,12 +4,13 @@ import { fetchAllPages } from '@/shared/lib/fetchAllPages'
 import { deleteWithUndo } from '@/shared/lib/toast'
 import { readCache, writeCache } from '@/shared/lib/offlineCache'
 import { isOfflineError } from '@/shared/lib/network'
-import { datesInRange } from '@/shared/lib/date'
+import { addDays, datesInRange, weekdayShort } from '@/shared/lib/date'
 import { today } from '@/shared/lib/today'
 import { useWorkSettingsStore } from '@/entities/WorkSettings'
 import { mapWorkEntry } from '../helpers/mapWorkEntry'
 import { bestWorkStreak, currentWorkStreak } from '../helpers/streak'
 import { summarizeDays } from '../helpers/summarizeDays'
+import type { WorkStripDay } from '@/shared/types/work'
 import type { WorkDay, WorkEntry, WorkEntryInput, WorkEntryRow, WorkProjectTotal, WorkRangeSummary } from './types'
 
 const QUEUE_KEY = 'work-queue'
@@ -103,6 +104,24 @@ export const useWorkEntryStore = defineStore('workEntry', {
     summarize(): (from: string, to: string) => WorkRangeSummary {
       return (from, to) =>
         summarizeDays(this.minutesByDate, datesInRange(from, to), useWorkSettingsStore().thresholds, today.value)
+    },
+
+    /** Семь дней недели с понедельника: часы и уровень — для полоски недели. */
+    weekDays(): (monday: string) => WorkStripDay[] {
+      return (monday) => {
+        const settings = useWorkSettingsStore()
+        return datesInRange(monday, addDays(monday, 6)).map((date) => {
+          const minutes = this.minutesOn(date)
+          return {
+            date,
+            weekday: weekdayShort(date),
+            minutes,
+            level: settings.levelFor(minutes),
+            isToday: date === today.value,
+            isFuture: date > today.value,
+          }
+        })
+      }
     },
 
     /** Минуты по проектам за период [from, to], от большего к меньшему. */

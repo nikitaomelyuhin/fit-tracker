@@ -11,6 +11,7 @@ export const FIT_TABS: DashboardTab<FitTabKey>[] = [
 export const WORK_TABS: DashboardTab<WorkTabKey>[] = [
   { key: 'today', label: 'Сегодня', icon: 'today' },
   { key: 'history', label: 'История', icon: 'calendar' },
+  { key: 'weeks', label: 'Недели', icon: 'weeks' },
   { key: 'charts', label: 'Графики', icon: 'analytics' },
   { key: 'projects', label: 'Проекты', icon: 'folder' },
 ]

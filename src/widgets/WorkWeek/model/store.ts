@@ -1,10 +1,9 @@
 import { defineStore } from 'pinia'
 import { useWorkEntryStore, type WorkRangeSummary } from '@/entities/WorkEntry'
-import { useWorkSettingsStore } from '@/entities/WorkSettings'
 import { addDays, datesInRange, mondayOf, weekdayShort } from '@/shared/lib/date'
 import { formatHours } from '@/shared/lib/duration'
 import { today } from '@/shared/lib/today'
-import type { WorkWeekDay } from './types'
+import type { WorkStripDay } from '@/shared/types/work'
 
 /** Текущая неделя (пн → вс): часы, среднее, дни с минимумом и сравнение с прошлой. */
 export const useWorkWeekStore = defineStore('workWeek', {
@@ -36,20 +35,8 @@ export const useWorkWeekStore = defineStore('workWeek', {
       return `${diff > 0 ? '+' : '−'}${formatHours(Math.abs(diff))} ч к прошлой${span}`
     },
 
-    days(): WorkWeekDay[] {
-      const entries = useWorkEntryStore()
-      const settings = useWorkSettingsStore()
-      return datesInRange(this.weekStart, addDays(this.weekStart, 6)).map((date) => {
-        const minutes = entries.minutesOn(date)
-        return {
-          date,
-          weekday: weekdayShort(date),
-          minutes,
-          level: settings.levelFor(minutes),
-          isToday: date === today.value,
-          isFuture: date > today.value,
-        }
-      })
+    days(): WorkStripDay[] {
+      return useWorkEntryStore().weekDays(this.weekStart)
     },
   },
 })

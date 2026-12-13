@@ -13,3 +13,4 @@ export { default as DateRangeFilter } from './DateRangeFilter/DateRangeFilter.vu
 export { default as ColorSwatch } from './ColorSwatch/ColorSwatch.vue'
 export { default as WorkLevelBadge } from './WorkLevelBadge/WorkLevelBadge.vue'
 export { default as GoalProgressBar } from './GoalProgressBar/GoalProgressBar.vue'
+export { default as WorkDayStrip } from './WorkDayStrip/WorkDayStrip.vue'

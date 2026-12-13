@@ -150,6 +150,9 @@
   --app-menu-width: 280px;
   --duration-input-width: 96px;
   --share-bar-height: 6px;
+  /* Полоска недели в списке недель: сегменты проектов с щелью между ними. */
+  --week-bar-height: 10px;
+  --week-bar-gap: 2px;
 
   /* Слои. */
   --z-nav: 20;

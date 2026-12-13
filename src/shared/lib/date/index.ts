@@ -72,6 +72,18 @@ export function mondayOf(dateISO: string): string {
   return d.subtract(offset, 'day').format('YYYY-MM-DD')
 }
 
+/**
+ * Неделя пн → вс по её понедельнику: «7–13 дек», «30 ноя – 6 дек».
+ * Неделя не этого года — с годом: «22–28 дек 2025».
+ */
+export function formatWeekRange(mondayISO: string, todayISO: string): string {
+  const start = dayjs(mondayISO)
+  const end = start.add(6, 'day')
+  const year = end.year() === dayjs(todayISO).year() ? '' : ` ${end.year()}`
+  if (start.month() === end.month()) return `${start.date()}–${end.date()} ${MONTHS_SHORT[end.month()]}${year}`
+  return `${start.date()} ${MONTHS_SHORT[start.month()]} – ${end.date()} ${MONTHS_SHORT[end.month()]}${year}`
+}
+
 /** Все даты от from до to включительно (ISO). Пусто, если from > to. */
 export function datesInRange(fromISO: string, toISO: string): string[] {
   const dates: string[] = []
