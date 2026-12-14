@@ -1,4 +1,4 @@
-import type { DashboardTab, FitTabKey, NutritionView, WorkTabKey } from '../model/types'
+import type { DashboardTab, FitTabKey, LifeTabKey, NutritionView, WorkTabKey } from '../model/types'
 
 export const FIT_TABS: DashboardTab<FitTabKey>[] = [
   { key: 'today', label: 'Сегодня', icon: 'today' },
@@ -15,6 +15,8 @@ export const WORK_TABS: DashboardTab<WorkTabKey>[] = [
   { key: 'charts', label: 'Графики', icon: 'analytics' },
   { key: 'projects', label: 'Проекты', icon: 'folder' },
 ]
+
+export const LIFE_TABS: DashboardTab<LifeTabKey>[] = [{ key: 'overview', label: 'Обзор', icon: 'compass' }]
 
 export const NUTRITION_VIEWS: { value: NutritionView; label: string }[] = [
   { value: 'diary', label: 'Рацион' },

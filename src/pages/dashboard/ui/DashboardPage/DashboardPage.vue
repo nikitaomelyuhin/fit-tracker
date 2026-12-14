@@ -36,6 +36,8 @@
           <div :key="`${app}:${activeTab}`" :class="$style.content">
             <WorkTabContent v-if="app === 'work'" :tab="workTab" @log="sheets.openWork($event)" />
 
+            <LifeTabContent v-else-if="app === 'life'" />
+
             <template v-else-if="activeTab === 'today'">
               <p :class="$style.todayDate">{{ todayTitle }}</p>
               <BaseCard title="Питание" :class="$style.wide">
@@ -124,7 +126,8 @@
       </div>
     </div>
 
-    <DashboardBottomNav :tabs="tabs" :active="activeTab" @select="selectTab" />
+    <!-- У «Жизни» одна вкладка — нижняя панель ей не нужна. -->
+    <DashboardBottomNav v-if="tabs.length > 1" :tabs="tabs" :active="activeTab" @select="selectTab" />
 
     <BaseSheet :open="sheets.active === 'weight'" title="Вес" @close="sheets.close()">
       <AddWeightForm @saved="sheets.close()" />
@@ -171,7 +174,7 @@ import { useDashboardSyncStore } from '../../model/store'
 import { useDashboardSheetsStore } from '../../model/sheets'
 import { useDashboardAppStore } from '../../model/app'
 import type { AppKey, DashboardTab, DashboardTabKey, NutritionView, WorkTabKey } from '../../model/types'
-import { FIT_TABS, NUTRITION_VIEWS, WORK_TABS } from '../../config/tabs'
+import { FIT_TABS, LIFE_TABS, NUTRITION_VIEWS, WORK_TABS } from '../../config/tabs'
 import { DASHBOARD_APPS } from '../../config/apps'
 import DashboardSidebar from '../DashboardSidebar/DashboardSidebar.vue'
 import AppSwitcher from '../AppSwitcher/AppSwitcher.vue'
@@ -191,13 +194,20 @@ const CalorieTrend = defineAsyncComponent(() =>
 // Раздел «Работа» — отдельным куском: кто открыл фитнес, его не качает.
 const WorkTabContent = defineAsyncComponent(() => import('../WorkTabContent/WorkTabContent.vue'))
 const LogWorkTimeForm = defineAsyncComponent(() => import('@/features/LogWorkTime').then((m) => m.LogWorkTimeForm))
+// Раздел «Жизнь» — тоже отдельным куском.
+const LifeTabContent = defineAsyncComponent(() => import('../LifeTabContent/LifeTabContent.vue'))
 
 const route = useRoute()
 const router = useRouter()
 
-/** Фитнес или работа — по маршруту: /today… или /work/today… */
-const app = computed<AppKey>(() => (route.name === 'work' ? 'work' : 'fit'))
-const tabs = computed<DashboardTab[]>(() => (app.value === 'work' ? WORK_TABS : FIT_TABS))
+/** Фитнес, работа или жизнь — по маршруту: /today…, /work/today…, /life/overview. */
+const app = computed<AppKey>(() => {
+  if (route.name === 'work') return 'work'
+  if (route.name === 'life') return 'life'
+  return 'fit'
+})
+const TABS_BY_APP: Record<AppKey, DashboardTab[]> = { fit: FIT_TABS, work: WORK_TABS, life: LIFE_TABS }
+const tabs = computed<DashboardTab[]>(() => TABS_BY_APP[app.value])
 const activeTab = computed<DashboardTabKey>(
   () => (route.params.tab as DashboardTabKey) || 'today',
 )
@@ -206,8 +216,12 @@ const activeTabLabel = computed(
   () => tabs.value.find((tab) => tab.key === activeTab.value)?.label ?? 'Fit Tracker',
 )
 
+function appConfigOf(key: AppKey) {
+  return DASHBOARD_APPS.find((item) => item.key === key) ?? DASHBOARD_APPS[0]
+}
+
 function routeNameOf(key: AppKey) {
-  return DASHBOARD_APPS.find((item) => item.key === key)?.routeName ?? 'dashboard'
+  return appConfigOf(key).routeName
 }
 
 function selectTab(tab: DashboardTabKey) {
@@ -215,7 +229,7 @@ function selectTab(tab: DashboardTabKey) {
 }
 
 function switchApp(key: AppKey) {
-  router.push({ name: routeNameOf(key), params: { tab: 'today' } })
+  router.push({ name: routeNameOf(key), params: { tab: appConfigOf(key).homeTab } })
 }
 
 // Иконка PWA и корень сайта ведут в приложение, открытое последним.

@@ -41,6 +41,17 @@ export default defineConfig({
       localsConvention: 'camelCaseOnly',
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Клиент Supabase — отдельным файлом: он почти не меняется, браузер и PWA
+        // держат его в кэше между обновлениями, а основной бандл не растёт за 500 КБ.
+        manualChunks(id) {
+          if (id.includes('/node_modules/@supabase/')) return 'supabase'
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

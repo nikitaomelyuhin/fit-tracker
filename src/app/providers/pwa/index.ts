@@ -7,6 +7,7 @@ import { useAddProgressPhotoStore } from '@/features/AddProgressPhoto'
 import { useLogWorkTimeStore } from '@/features/LogWorkTime'
 import { useManageWorkProjectsStore } from '@/features/ManageWorkProjects'
 import { useEditWorkScaleStore } from '@/features/EditWorkScale'
+import { hasRegisteredUnsavedInput } from '@/shared/lib/unsavedInput'
 
 /** Как часто перепроверять, можно ли уже применить скачанное обновление. */
 const RETRY_MS = 5_000
@@ -22,6 +23,8 @@ function hasUnsavedInput(): boolean {
     useLogWorkTimeStore().isDirty,
     useManageWorkProjectsStore().isDirty,
     useEditWorkScaleStore().hasUnsavedInput,
+    // Лениво загружаемые формы (раздел «Жизнь») регистрируют проверку сами.
+    hasRegisteredUnsavedInput(),
   ].some(Boolean)
 }
 

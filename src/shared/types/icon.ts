@@ -27,3 +27,4 @@ export type AppIconName =
   | 'chevronsUpDown'
   | 'archive'
   | 'undo'
+  | 'compass'

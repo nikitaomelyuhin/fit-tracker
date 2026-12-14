@@ -10,6 +10,7 @@ import { useCheatDayStore, type CheatDay } from '@/entities/CheatDay'
 import { useWorkEntryStore, type WorkEntry } from '@/entities/WorkEntry'
 import { useWorkProjectStore, type WorkProject } from '@/entities/WorkProject'
 import { useWorkSettingsStore } from '@/entities/WorkSettings'
+import type { LifeValue } from '@/entities/LifeValue'
 import type { WorkThresholds } from '@/shared/types/work'
 import { readCache, writeCache } from '@/shared/lib/offlineCache'
 import { isOfflineError } from '@/shared/lib/network'
@@ -27,6 +28,7 @@ interface State {
 
 let inFlight: Promise<void> | null = null
 let cacheBound = false
+let lifeCacheBound = false
 
 /**
  * Локальная копия данных: при старте сразу показываем последнее сохранённое (в т.ч.
@@ -77,13 +79,30 @@ function bindLocalCache(): boolean {
   return Boolean(cachedWeight || cachedWorkouts || cachedDiary || cachedWorkEntries)
 }
 
+/**
+ * Раздел «Жизнь» грузится отдельным куском — его стор и конфиг аспектов не входят
+ * в стартовый бандл. Локальная копия — как у остальных. Возвращает ошибку загрузки.
+ */
+async function loadLifeValues(): Promise<string | null> {
+  const { useLifeValueStore } = await import('@/entities/LifeValue')
+  const lifeValues = useLifeValueStore()
+  if (!lifeCacheBound) {
+    lifeCacheBound = true
+    const cached = readCache<LifeValue[]>('life-values')
+    if (cached && !lifeValues.items.length) lifeValues.items = cached
+    watch(() => lifeValues.items, (items) => writeCache('life-values', items), { deep: true })
+  }
+  await lifeValues.load()
+  return lifeValues.error
+}
+
 export const useDashboardSyncStore = defineStore('dashboardSync', {
   state: (): State => ({ loading: false, loadedOnce: false, lastSuccessAt: 0, error: null }),
 
   actions: {
     /**
      * Отправляет накопленное офлайн (вес, тренировки, упражнения, еда, рабочие часы) и грузит
-     * все данные обоих приложений — переключение между фитнесом и работой мгновенное.
+     * все данные всех приложений — переключение между фитнесом, работой и жизнью мгновенное.
      * Параллельные вызовы склеиваются в один запрос.
      */
     loadAll(): Promise<void> {
@@ -121,9 +140,11 @@ export const useDashboardSyncStore = defineStore('dashboardSync', {
         diary.flushQueue(),
         workEntries.flushQueue(),
       ])
-        .then(() => Promise.all(stores.map((store) => store.load())))
-        .then(() => {
-          const errors = stores.map((store) => store.error).filter((error): error is string => Boolean(error))
+        .then(() => Promise.all([loadLifeValues(), ...stores.map((store) => store.load())]))
+        .then(([lifeError]) => {
+          const errors = [lifeError, ...stores.map((store) => store.error)].filter((error): error is string =>
+            Boolean(error),
+          )
           if (!errors.length) {
             this.error = null
             this.lastSuccessAt = Date.now()

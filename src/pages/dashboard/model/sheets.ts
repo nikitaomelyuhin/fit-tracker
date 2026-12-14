@@ -36,6 +36,11 @@ export const useDashboardSheetsStore = defineStore('dashboardSheets', {
       this.active = 'work'
     },
 
+    /** Шторка аспекта «Жизни». Какой аспект — выбирает форма раздела (она грузится отдельно). */
+    openLife() {
+      this.active = 'life'
+    },
+
     close() {
       // Поиск — временный режим: при следующем открытии форма снова целиком.
       if (this.active === 'food') useAddDiaryEntryStore().cancelSearch()

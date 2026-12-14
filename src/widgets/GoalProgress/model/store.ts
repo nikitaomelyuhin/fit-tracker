@@ -1,10 +1,8 @@
 import { defineStore } from 'pinia'
-import { useWeightLogStore } from '@/entities/WeightLog'
-import { useDiaryEntryStore } from '@/entities/DiaryEntry'
+import { bodyFatEstimator, currentBodyFatPct, useWeightLogStore } from '@/entities/WeightLog'
 import { WEIGHT_GOAL_KG, WEIGHT_MILESTONES_KG, WEIGHT_MINOR_STEP_KG } from '@/shared/config/goals'
-import { DAILY_KCAL_TARGET } from '@/shared/config/pace'
 import { FAT_SHARE_OF_LOSS } from '@/shared/config/profile'
-import { estimateBodyFatPct, projectBodyFatPct } from '@/shared/lib/bodyFat'
+import { projectBodyFatPct } from '@/shared/lib/bodyFat'
 import { addDays, todayISO } from '@/shared/lib/date'
 import { milestonePoints } from '../helpers/milestonePoints'
 import type { GoalMilestone, RateTone } from './types'
@@ -57,34 +55,10 @@ export const useGoalProgressStore = defineStore('goalProgress', {
      * из стартовой жировой массы. Вес отдельно, жир отдельно — а не «весь
      * сброшенный вес = жир», что неверно из-за воды и мышц.
      */
-    bodyFatPct(): number | null {
-      const weightLog = useWeightLogStore()
-      const currentWeight = weightLog.smoothedWeight ?? weightLog.byDateDesc[0]?.weight ?? null
-      return currentWeight != null ? this.bodyFatAt(todayISO(), currentWeight) : null
-    },
+    bodyFatPct: (): number | null => currentBodyFatPct(),
 
     /** Оценка % жира на дату при заданном весе — та же модель, что и для текущего. */
-    bodyFatAt: (): ((toDate: string, weight: number) => number | null) => {
-      const weightLog = useWeightLogStore()
-      const diary = useDiaryEntryStore()
-      const start = weightLog.byDateAsc[0]
-      if (!start) return () => null
-
-      const weightByDate = new Map(weightLog.byDateAsc.map((w) => [w.date, w.weight]))
-      const kcalByDate = new Map(diary.dailyKcalWithCheatAsc.map((d) => [d.date, d.kcal]))
-      const fallbackKcal = diary.effectiveDailyKcal(DAILY_KCAL_TARGET)
-
-      return (toDate, weight) =>
-        estimateBodyFatPct({
-          startDate: start.date,
-          startWeight: start.weight,
-          toDate,
-          weightAtTarget: weight,
-          weightAt: (date) => weightByDate.get(date) ?? weightLog.smoothedWeight,
-          kcalAt: (date) => kcalByDate.get(date) ?? null,
-          fallbackKcal,
-        })
-    },
+    bodyFatAt: (): ((toDate: string, weight: number) => number | null) => bodyFatEstimator(),
 
     /** Направление темпа для цвета: вес уходит — down, растёт — up. Без оценок «быстро/медленно». */
     rateTone(): RateTone {

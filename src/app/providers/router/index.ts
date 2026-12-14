@@ -4,7 +4,7 @@ import { DashboardPage, useDashboardAppStore } from '@/pages/dashboard'
 import { AuthPage } from '@/pages/auth'
 
 const routes: RouteRecordRaw[] = [
-  // Корень (и иконка PWA) — в приложение, открытое последним: фитнес или работа.
+  // Корень (и иконка PWA) — в приложение, открытое последним: фитнес, работа или жизнь.
   { path: '/', redirect: () => useDashboardAppStore().homePath },
   // Старые адреса вкладок (закладки, установленная PWA) ведут на новые.
   { path: '/weight', redirect: '/today' },
@@ -19,6 +19,13 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/work/:tab(today|history|weeks|charts|projects)',
     name: 'work',
+    component: DashboardPage,
+    meta: { requiresAuth: true },
+  },
+  { path: '/life', redirect: '/life/overview' },
+  {
+    path: '/life/:tab(overview)',
+    name: 'life',
     component: DashboardPage,
     meta: { requiresAuth: true },
   },
