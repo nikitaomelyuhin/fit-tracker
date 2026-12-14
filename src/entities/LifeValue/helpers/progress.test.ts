@@ -86,8 +86,9 @@ describe('Проценты аспектов', () => {
     ).toBeCloseTo(56.5, 5)
   })
 
-  it('зарплата (справочная цифра) на процент не влияет', () => {
-    expect(aspectPercent(aspect('income'), reader({ 'income.salary': 225 }))).toBe(0)
+  it('доход — сумма зарплаты и своего дела', () => {
+    expect(aspectPercent(aspect('income'), reader({ 'income.salary': 225, 'income.own': 275 }))).toBeCloseTo(49.5, 5)
+    expect(aspectPercent(aspect('income'), reader({ 'income.salary': 225 }))).toBeCloseTo(33.3, 5)
   })
 
   it('лестница считает по самой высокой пройденной ступени', () => {

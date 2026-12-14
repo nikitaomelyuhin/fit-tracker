@@ -2,6 +2,7 @@ export { useLifeValueStore, makeLifeReader } from './model/store'
 export {
   aspectPercent,
   lifePercent,
+  isComputedScale,
   itemPercent,
   nextCheckpoint,
   reachedCheckpoint,

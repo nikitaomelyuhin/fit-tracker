@@ -56,9 +56,19 @@ export function nextCheckpoint(value: number | null, checkpoints: LifeCheckpoint
   return checkpoints.find((point) => point.percent > 0 && (value == null || !reachedCheckpoint(value, point, ascending))) ?? null
 }
 
-/** Значение шкалы: из приложения (source) или введённое. */
+/** Значение шкалы: из приложения (source), сумма других пунктов (sumOf) или введённое. */
 export function scaleValue(item: LifeScaleItem, reader: LifeValueReader): number | null {
-  return item.source ? reader.auto(item.source) : reader.number(item.key)
+  if (item.source) return reader.auto(item.source)
+  if (item.sumOf) {
+    const parts = item.sumOf.map((key) => reader.number(key)).filter((value): value is number => value != null)
+    return parts.length ? parts.reduce((sum, value) => sum + value, 0) : null
+  }
+  return reader.number(item.key)
+}
+
+/** Шкала считается сама (из приложения или суммой) — поля ввода у неё нет. */
+export function isComputedScale(item: LifeScaleItem): boolean {
+  return Boolean(item.source || item.sumOf)
 }
 
 /** Процент пункта 0–100. */

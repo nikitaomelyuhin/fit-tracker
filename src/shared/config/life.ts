@@ -13,14 +13,15 @@ export const LIFE_ASPECTS: LifeAspect[] = [
   {
     key: 'income',
     title: 'Доход',
-    vision: 'Своё дело приносит 2 млн ₽ чистыми в месяц. Первая большая цель — 500 тыс. без работы на кого-то.',
+    vision: 'Доход 2 млн ₽ чистыми в месяц. Первая большая цель — 500 тыс. без работы на кого-то.',
     items: [
       {
         kind: 'scale',
-        key: 'income.own',
-        title: 'Чистыми себе от своего дела',
-        hint: 'Лучший месяц, после налогов и расходов на дело. Зарплата не считается.',
+        key: 'income.total',
+        title: 'Доход в месяц',
+        hint: 'Зарплата + своё дело, чистыми, лучший месяц. Вводится ниже по частям.',
         weight: 90,
+        sumOf: ['income.salary', 'income.own'],
         unit: 'тыс. ₽ в месяц',
         checkpoints: [
           { value: 0, percent: 0, label: '0' },
@@ -53,7 +54,13 @@ export const LIFE_ASPECTS: LifeAspect[] = [
         key: 'income.salary',
         title: 'Зарплата по найму',
         unit: 'тыс. ₽ в месяц',
-        hint: 'Для сравнения, на процент не влияет.',
+      },
+      {
+        kind: 'info',
+        key: 'income.own',
+        title: 'Своё дело',
+        unit: 'тыс. ₽ в месяц',
+        hint: 'Чистыми себе: после налогов и расходов на дело.',
       },
     ],
   },

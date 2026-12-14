@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import {
   aspectPercent,
   formatLifeNumber,
+  isComputedScale,
   itemPercent,
   scalePercent,
   scaleValue,
@@ -34,7 +35,7 @@ interface State {
 
 /** Пункт вводится числом руками (шкала без автоисточника, субъективный %, справочная цифра). */
 function hasNumberField(item: LifeItem): boolean {
-  return item.kind === 'subjective' || item.kind === 'info' || (item.kind === 'scale' && !item.source)
+  return item.kind === 'subjective' || item.kind === 'info' || (item.kind === 'scale' && !isComputedScale(item))
 }
 
 /** Значение поля: число, null — пусто, NaN — введено не число. */

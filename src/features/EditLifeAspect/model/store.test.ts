@@ -25,8 +25,8 @@ describe('Правка аспекта «Жизни»', () => {
     form.setNumber('income.own', '1 000,5')
     form.setNumber('income.salary', '')
     expect(form.changes).toEqual([
-      { key: 'income.own', value: 1000.5 },
       { key: 'income.salary', value: null },
+      { key: 'income.own', value: 1000.5 },
     ])
     expect(form.canSubmit).toBe(true)
   })

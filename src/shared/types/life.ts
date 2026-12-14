@@ -44,6 +44,8 @@ export interface LifeScaleItem extends LifeItemBase {
   checkpoints: LifeCheckpoint[]
   /** Значение берётся из приложения — руками не вводится. */
   source?: LifeAutoSource
+  /** Значение — сумма введённых пунктов с этими ключами (доход = зарплата + своё дело). */
+  sumOf?: string[]
 }
 
 /** Процент по ощущениям, 0–100. */

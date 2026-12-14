@@ -8,8 +8,8 @@
     </header>
     <p v-if="item.hint" :class="$style.hint">{{ item.hint }}</p>
 
-    <!-- Значение из «Фитнеса» — только показываем. -->
-    <p v-if="item.kind === 'scale' && item.source" :class="$style.auto">
+    <!-- Значение из «Фитнеса» или сумма других пунктов — только показываем. -->
+    <p v-if="item.kind === 'scale' && isComputedScale(item)" :class="$style.auto">
       {{ autoText }}
     </p>
 
@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { formatLifeNumber, formatLifePercent, stageValueKey } from '@/entities/LifeValue'
+import { formatLifeNumber, formatLifePercent, isComputedScale, stageValueKey } from '@/entities/LifeValue'
 import { AppIcon, BaseTextField } from '@/shared/ui'
 import type { LifeItem } from '@/shared/types/life'
 import { useEditLifeAspectStore } from '../../model/store'
@@ -84,6 +84,7 @@ const contribution = computed(() =>
 const autoText = computed(() => {
   if (props.item.kind !== 'scale') return ''
   const value = store.scaleValueOf(props.item)
+  if (props.item.sumOf) return `Итого ${formatLifeNumber(value ?? 0)} ${props.item.unit}`
   return value == null ? 'Пока нет данных в «Фитнесе»' : `${formatLifeNumber(value)} ${props.item.unit} · из «Фитнеса»`
 })
 </script>
