@@ -36,6 +36,20 @@ describe('WorkEntry: суммы, стрик и цели', () => {
     expect(store.streakNeedsToday).toBe(false)
   })
 
+  it('стрик на уровень: считаются только дни не ниже порога, сегодня до порога серию не рвёт', () => {
+    const store = useWorkEntryStore()
+    // 5 дней подряд с записями: 4 ч, 1 ч, 4 ч, 5 ч, сегодня пока 30 мин.
+    store.items = [entry(4, 240), entry(3, 60), entry(2, 240), entry(1, 300), entry(0, 30)]
+    expect(store.currentStreak).toBe(5)
+    expect(store.streakAtLeast(240)).toEqual({ current: 2, best: 2 })
+    expect(store.streakAtLeast(300)).toEqual({ current: 1, best: 1 })
+    expect(store.streakAtLeast(360)).toEqual({ current: 0, best: 0 })
+
+    // Несколько записей за день складываются до порога.
+    store.items.push(entry(0, 210))
+    expect(store.streakAtLeast(240)).toEqual({ current: 3, best: 3 })
+  })
+
   it('рекорд стрика переживает разрыв', () => {
     const store = useWorkEntryStore()
     store.items = [entry(10, 60), entry(9, 60), entry(8, 60), entry(1, 60)]

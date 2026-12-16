@@ -6,7 +6,7 @@ import { WORK_LEVEL_META } from '@/shared/config/work'
 import { formatHours } from '@/shared/lib/duration'
 import { today } from '@/shared/lib/today'
 import type { WorkLevel } from '@/shared/types/work'
-import type { WorkEntryView, WorkScaleTick } from './types'
+import type { WorkEntryView, WorkLevelStreak, WorkScaleTick } from './types'
 
 /** Рабочий день на экране «Сегодня»: сколько набрано, уровень, до чего осталось, стрик. */
 export const useWorkTodayStore = defineStore('workToday', {
@@ -47,6 +47,16 @@ export const useWorkTodayStore = defineStore('workToday', {
     streak: (): number => useWorkEntryStore().currentStreak,
     bestStreak: (): number => useWorkEntryStore().bestStreak,
     streakNeedsToday: (): boolean => useWorkEntryStore().streakNeedsToday,
+
+    /** Стрики на «хорошо», «отлично» и «топ» — по порогам текущей шкалы дня. */
+    levelStreaks: (): WorkLevelStreak[] => {
+      const entries = useWorkEntryStore()
+      const thresholds = useWorkSettingsStore().thresholds
+      return (['good', 'great', 'top'] as const).map((level) => ({
+        level,
+        ...entries.streakAtLeast(thresholds[level]),
+      }))
+    },
 
     entries: (): WorkEntryView[] => {
       const entries = useWorkEntryStore()

@@ -33,6 +33,8 @@
       </div>
     </dl>
 
+    <WorkLevelStreaks :streaks="store.levelStreaks" />
+
     <p v-if="store.streakNeedsToday" :class="$style.nudge">
       Запиши сегодня хоть немного — и стрик станет {{ store.streak + 1 }} {{ pluralRu(store.streak + 1, DAYS) }}.
     </p>
@@ -65,6 +67,7 @@ import { formatDuration } from '@/shared/lib/duration'
 import { pluralRu } from '@/shared/lib/plural'
 import { useWorkTodayStore } from '../../model/store'
 import WorkDayScale from '../WorkDayScale/WorkDayScale.vue'
+import WorkLevelStreaks from '../WorkLevelStreaks/WorkLevelStreaks.vue'
 
 const DAYS: [string, string, string] = ['день', 'дня', 'дней']
 

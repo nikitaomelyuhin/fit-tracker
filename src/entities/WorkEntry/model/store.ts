@@ -11,7 +11,15 @@ import { mapWorkEntry } from '../helpers/mapWorkEntry'
 import { bestWorkStreak, currentWorkStreak } from '../helpers/streak'
 import { summarizeDays } from '../helpers/summarizeDays'
 import type { WorkStripDay } from '@/shared/types/work'
-import type { WorkDay, WorkEntry, WorkEntryInput, WorkEntryRow, WorkProjectTotal, WorkRangeSummary } from './types'
+import type {
+  WorkDay,
+  WorkEntry,
+  WorkEntryInput,
+  WorkEntryRow,
+  WorkProjectTotal,
+  WorkRangeSummary,
+  WorkStreak,
+} from './types'
 
 const QUEUE_KEY = 'work-queue'
 
@@ -93,6 +101,17 @@ export const useWorkEntryStore = defineStore('workEntry', {
 
     bestStreak(): number {
       return bestWorkStreak(this.activeDates, today.value)
+    },
+
+    /**
+     * Стрик по дням, где набрано не меньше minMinutes (стрик на «хорошо», «отлично», «топ»).
+     * Сегодня, пока не добрал до порога, серию не рвёт — как и обычный стрик.
+     */
+    streakAtLeast(): (minMinutes: number) => WorkStreak {
+      return (minMinutes) => {
+        const dates = Object.keys(this.minutesByDate).filter((date) => this.minutesByDate[date] >= minMinutes)
+        return { current: currentWorkStreak(dates, today.value), best: bestWorkStreak(dates, today.value) }
+      }
     },
 
     /** За сегодня пусто, а стрик есть — его ещё можно продолжить (и потерять). */

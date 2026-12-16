@@ -1,3 +1,5 @@
+import type { WorkLevel } from '@/shared/types/work'
+
 /** Запись часов в списке — с названием и цветом проекта. */
 export interface WorkEntryView {
   id: string
@@ -14,4 +16,11 @@ export interface WorkScaleTick {
   /** «2 ч» — подпись под засечкой. */
   hoursLabel: string
   percent: number
+}
+
+/** Стрик на уровень: дни подряд, где набрано не меньше порога уровня. */
+export interface WorkLevelStreak {
+  level: Exclude<WorkLevel, 'none' | 'below' | 'min'>
+  current: number
+  best: number
 }

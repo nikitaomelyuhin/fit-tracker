@@ -50,3 +50,9 @@ export interface WorkProjectTotal {
   projectId: string | null
   minutes: number
 }
+
+/** Стрик: сколько дней подряд сейчас и самая длинная серия. */
+export interface WorkStreak {
+  current: number
+  best: number
+}
