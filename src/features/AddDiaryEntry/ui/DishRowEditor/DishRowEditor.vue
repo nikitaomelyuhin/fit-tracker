@@ -46,13 +46,14 @@
     <!-- Поиск: пустой запрос — частые продукты, иначе совпадения. -->
     <ProductPicker v-else :row-key="row.key" />
 
+    <!-- У своего продукта порция появляется посреди ввода БЖУ — фокус не перехватываем. -->
     <template v-if="store.resolvedFor(row.key)">
       <BaseTextField
         :model-value="row.amount"
         :label="store.amountLabelFor(row.key)"
         inputmode="decimal"
         enterkeyhint="done"
-        :autofocus="!row.amount"
+        :autofocus="!row.custom && !row.amount"
         :placeholder="store.resolvedFor(row.key)!.unit === 'piece' ? '1' : '150'"
         @update:model-value="store.setAmount(row.key, $event)"
       />
