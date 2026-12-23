@@ -42,21 +42,22 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   )
 
-  const tables = [
-    'weight_logs',
-    'measurements',
-    'workouts',
-    'exercises',
-    'products',
-    'diary_entries',
-    'cheat_days',
-    // Раздел «Работа» (supabase/work.sql).
-    'work_projects',
-    'work_entries',
-    'work_settings',
+  // Таблица → столбец с уникальным значением, по которому читаем постранично.
+  const tables: Record<string, string> = {
+    weight_logs: 'id',
+    measurements: 'id',
+    workouts: 'id',
+    exercises: 'id',
+    products: 'id',
+    diary_entries: 'id',
+    cheat_days: 'id',
+    // Раздел «Работа» (supabase/work.sql). У настроек одна строка на пользователя, id нет.
+    work_projects: 'id',
+    work_entries: 'id',
+    work_settings: 'user_id',
     // Раздел «Жизнь» (supabase/life.sql).
-    'life_values',
-  ] as const
+    life_values: 'id',
+  }
   const snapshot: Record<string, unknown> = {
     exportedAt: new Date().toISOString(),
     app: 'fit-tracker',
@@ -64,15 +65,15 @@ Deno.serve(async (req) => {
   }
 
   // Supabase отдаёт не больше 1000 строк за запрос и молча обрезает остальное —
-  // поэтому читаем постранично, с однозначной сортировкой по id.
-  for (const table of tables) {
+  // поэтому читаем постранично, с однозначной сортировкой.
+  for (const [table, orderBy] of Object.entries(tables)) {
     const rows: unknown[] = []
     for (let from = 0; ; from += PAGE_SIZE) {
       const { data, error } = await supabase
         .from(table)
         .select('*')
         .eq('user_id', userId)
-        .order('id')
+        .order(orderBy)
         .range(from, from + PAGE_SIZE - 1)
       if (error) {
         return new Response(`Failed reading ${table}: ${error.message}`, { status: 500 })
