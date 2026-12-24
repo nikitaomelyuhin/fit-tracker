@@ -92,6 +92,8 @@ function isTextEntry(element: Element | null): boolean {
 function onFocusIn(event: FocusEvent) {
   clearTimeout(blurTimer)
   editing.value = isTextEntry(event.target as Element)
+  // Клавиатура могла быть уже открыта — тогда высота не изменится, и watch ниже не сработает.
+  if (editing.value) requestAnimationFrame(revealFocused)
 }
 
 function onFocusOut() {
@@ -99,15 +101,33 @@ function onFocusOut() {
   blurTimer = setTimeout(() => {
     const active = document.activeElement
     editing.value = !!panel.value?.contains(active) && isTextEntry(active)
+    if (!editing.value) realignPage()
   }, BLUR_SETTLE_MS)
+}
+
+/** Прокрутка страницы на момент открытия шторки: iOS сдвигает её, когда выезжает клавиатура. */
+let pageScrollY = 0
+
+/**
+ * После закрытия клавиатуры iOS 26 может оставить сдвиг видимой области: шторка нарисована
+ * в одном месте, а нажатия приходят в другое. Прокрутка на пиксель и обратно заставляет
+ * Safari пересчитать положение.
+ */
+function realignPage() {
+  if (!window.matchMedia(SHEET_MEDIA).matches) return
+  const target = pageScrollY
+  window.scrollTo(0, target > 0 ? target - 1 : 1)
+  requestAnimationFrame(() => window.scrollTo(0, target))
 }
 
 const frameStyle = computed(() => {
   const style: Record<string, string> = {}
+  // Без клавиатуры шторка стоит по всему экрану: visualViewport после её закрытия врёт (iOS 26).
+  if (!editing.value) return style
   if (viewport.top.value != null) style['--viewport-top'] = `${viewport.top.value}px`
   if (viewport.height.value != null) style['--viewport-height'] = `${viewport.height.value}px`
   // Над клавиатурой отступ под home-индикатор не нужен — низ экрана занят ей.
-  if (editing.value) style['--sheet-safe-bottom'] = '0px'
+  style['--sheet-safe-bottom'] = '0px'
   return style
 })
 
@@ -181,9 +201,12 @@ function lockPage(locked: boolean) {
 watch(
   () => props.open,
   (open) => {
+    if (open) pageScrollY = window.scrollY
     lockPage(open)
     if (!open) {
       clearTimeout(blurTimer)
+      // Закрыли с открытой клавиатурой — вернуть страницу на место.
+      if (editing.value) realignPage()
       editing.value = false
     }
   },

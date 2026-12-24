@@ -41,7 +41,9 @@ const props = withDefaults(
 const input = ref<HTMLInputElement | null>(null)
 
 onMounted(() => {
-  if (props.autofocus) input.value?.focus()
+  // preventScroll: iOS иначе сама сдвигает всю страницу к полю, и нажатия в шторке
+  // расходятся с картинкой. До видимого места поле докручивает шторка (BaseSheet).
+  if (props.autofocus) input.value?.focus({ preventScroll: true })
 })
 
 const emit = defineEmits<{ 'update:modelValue': [string] }>()
