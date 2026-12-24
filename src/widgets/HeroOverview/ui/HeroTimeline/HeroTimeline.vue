@@ -13,7 +13,6 @@
         aria-label="Дата"
         :aria-valuetext="store.title"
         @input="store.scrubTo(Number(($event.target as HTMLInputElement).value))"
-        @change="store.endScrub()"
       />
       <button type="button" :class="$style.arrow" :disabled="!store.later" aria-label="Позже" @click="step(store.later)">
         <AppIcon name="chevronRight" />

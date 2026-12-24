@@ -11,6 +11,8 @@ const WEIGHT_WINDOW = 7
 const ENERGY_WINDOW = 7
 const STRENGTH_WINDOW = 90
 const TONE_WINDOW = 28
+/** Окно трудолюбия: сколько работал за последний месяц. */
+export const DRIVE_WINDOW = 30
 /** Сколько подходов на группу дают ~63% объёмной части: примерно год тренировок. */
 const VOLUME_SCALE = 500
 /** Прирост расчётного максимума, при котором силовая часть полная (+80% к первому результату). */
@@ -229,6 +231,7 @@ export function heroSnapshot(source: HeroSource, date: string): HeroSnapshot {
     diaryDays: [...source.diaryDates].filter((day) => day <= date).length,
     isCheat: source.cheatDates.has(date),
     workMinutes: workDates.reduce((sum, day) => sum + source.workMinutes[day], 0),
+    workMinutesRecent: workDates.reduce((sum, day) => (day > addDays(date, -DRIVE_WINDOW) ? sum + source.workMinutes[day] : sum), 0),
     workMinutesOnDay: minutesOnDay,
     workLevelOnDay: workLevel(minutesOnDay, source.thresholds),
     workStreak: workStreakAt(source, date),

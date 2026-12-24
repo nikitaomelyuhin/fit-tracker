@@ -21,7 +21,7 @@ const MORPH_MS = 260
 const viewBox = `${SCENE.x} ${SCENE.y} ${SCENE.width} ${SCENE.height}`
 const body = shallowRef(props.look.body)
 const backdrop = computed(() => (props.look.scene ? drawScene(props.look.scene) : drawStudio()))
-const bear = computed(() => `<g transform="${heroPlace(!props.look.scene)}">${drawBear(body.value, props.look.outfit)}</g>`)
+const bear = computed(() => `<g transform="${heroPlace(props.look.scene)}">${drawBear(body.value, props.look.outfit)}</g>`)
 
 let frame = 0
 watch(

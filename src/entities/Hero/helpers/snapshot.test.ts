@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { HeroSource } from '../model/types'
 import { drawBear } from './drawBear'
 import { drawScene } from './drawScene'
-import { fatness, heroLook, workStage } from './look'
+import { fatness, heroLook, wardrobeStage } from './look'
 import { heroSnapshot, historyStart, lifeValuesAt } from './snapshot'
 
 function source(patch: Partial<HeroSource> = {}): HeroSource {
@@ -34,7 +34,7 @@ describe('heroSnapshot', () => {
     const past = heroSnapshot(source(), '2026-09-01')
     expect(past).toMatchObject({ weight: 107, weightLost: 0, bodyFat: 25.5, workoutDays: 1, workMinutes: 0, diaryDays: 0, benchMax: 107.5 })
     const now = heroSnapshot(source(), '2026-12-23')
-    expect(now).toMatchObject({ workoutDays: 2, workMinutes: 360, diaryDays: 3, benchMax: 132.5, isWeightRecord: true })
+    expect(now).toMatchObject({ workoutDays: 2, workMinutes: 360, workMinutesRecent: 360, diaryDays: 3, benchMax: 132.5, isWeightRecord: true })
     expect(now.weight).toBeCloseTo(96.3)
   })
 
@@ -95,8 +95,13 @@ describe('lifeValuesAt', () => {
 })
 
 describe('облик', () => {
-  it('ступени дела и полнота', () => {
-    expect([0, 24.9, 25, 1200, 9000].map(workStage)).toEqual([0, 0, 1, 6, 9])
+  it('гардероб — от дохода, часы работы его не меняют; полнота', () => {
+    expect([0, 7.9, 8, 33, 60, 100].map(wardrobeStage)).toEqual([0, 0, 1, 3, 6, 9])
+    const day = heroSnapshot(source(), '2026-12-23')
+    const idle = heroLook(day, source().thresholds)
+    const busy = heroLook({ ...day, workMinutes: 5000 * 60, workMinutesRecent: 7200 }, source().thresholds)
+    expect(busy.outfit).toEqual(idle.outfit)
+    expect(busy.scene!.drive).toBe(1)
     expect(fatness(5)).toBe(0)
     expect(fatness(20)).toBe(0.5)
     expect(fatness(19)).toBeLessThan(fatness(19.2))
@@ -114,11 +119,12 @@ describe('облик', () => {
       workoutDays: 2000,
       diaryDays: 4000,
       workMinutes: 9000 * 60,
+      workMinutesRecent: 9000,
       workStreak: 3000,
-      life: { ...base.life, overall: 100, subscribers: 5_000_000, team: 100, car: 3, wifeCar: 3, wife: 0, child: 100, house: true },
+      life: { ...base.life, overall: 100, aspects: { ...base.life.aspects, income: 100, business: 100 }, subscribers: 5_000_000, team: 100, car: 3, wifeCar: 3, wife: 0, child: 100, house: true },
     }
     for (const snapshot of [base, empty, max, { ...max, energy: 0, bodyFat: 45 }]) {
-      const look = heroLook(snapshot, 360)
+      const look = heroLook(snapshot, source().thresholds)
       expect(drawScene(look.scene!) + drawBear(look.body, look.outfit)).not.toMatch(/NaN|undefined|Infinity/)
     }
   })

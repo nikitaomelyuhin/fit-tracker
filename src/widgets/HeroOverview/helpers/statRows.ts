@@ -21,6 +21,7 @@ const METRICS: Metric[] = [
   { key: 'energy', label: 'Энергия', unit: '%', read: (s) => Math.round(s.energy * 100) },
   { key: 'workouts', label: 'Тренировок', unit: '', read: (s) => s.workoutDays },
   { key: 'work', label: 'Часов работы', unit: '', read: (s) => s.workMinutes, format: formatHours },
+  { key: 'recent', label: 'Работа за 30 дней', unit: '', read: (s) => s.workMinutesRecent, format: formatHours },
   { key: 'streak', label: 'Стрик работы', unit: ' дн.', read: (s) => s.workStreak },
   { key: 'diary', label: 'Дней в дневнике', unit: '', read: (s) => s.diaryDays },
   { key: 'life', label: 'Жизнь в целом', unit: '%', read: (s) => Math.round(s.life.overall) },

@@ -72,6 +72,8 @@ export interface HeroSnapshot {
   diaryDays: number
   isCheat: boolean
   workMinutes: number
+  /** За последние 30 дней. */
+  workMinutesRecent: number
   workMinutesOnDay: number
   workLevelOnDay: WorkLevel
   workStreak: number
@@ -118,9 +120,11 @@ export interface HeroOutfit {
 
 /** Город вокруг: вещей мало, каждая крупная и что-то значит. */
 export interface HeroScene {
-  /** Часы дела: растит его башню и меняет свет над городом. */
+  /** Трудолюбие: часы работы за всё время складывают постамент. */
   workHours: number
-  /** 0–1: сколько окон башни горит — по работе этого дня. */
+  /** Трудолюбие 0–1: работа за последние 30 дней — сияние за спиной. */
+  drive: number
+  /** 0–1: сколько его окон горит — по работе этого дня. */
   lights: number
   month: number
   life: HeroLife

@@ -1,7 +1,9 @@
+import type { WorkThresholds } from '@/shared/types/work'
 import type { HeroBody, HeroColors, HeroCoat, HeroLook, HeroOutfit, HeroPose, HeroSnapshot, HeroWear } from '../model/types'
+import { DRIVE_WINDOW } from './snapshot'
 
-/** Ступени гардероба — часы дела за всё время. */
-export const WORK_STAGE_HOURS = [0, 25, 100, 300, 600, 900, 1200, 2000, 3500, 5000]
+/** Ступени гардероба — проценты аспекта «Доход». Часы работы успеха не дают: они рисуют трудолюбие. */
+const WARDROBE_INCOME = [0, 8, 15, 25, 40, 50, 60, 75, 88, 96]
 
 /** % жира → полнота рисунка. Точки по самому пользователю: старт 25,5%, цель 10–15%. */
 const FATNESS: [pct: number, fatness: number][] = [
@@ -52,8 +54,8 @@ const WORK: Clothes[] = [
 const CALM_POSES: HeroPose[] = ['crossed', 'pockets', 'hips']
 const RECORD_POSES: HeroPose[] = ['flex', 'crossed', 'thumb']
 
-export function workStage(hours: number): number {
-  return WORK_STAGE_HOURS.filter((from) => hours >= from).length - 1
+export function wardrobeStage(income: number): number {
+  return Math.max(0, WARDROBE_INCOME.filter((from) => income >= from).length - 1)
 }
 
 export function fatness(bodyFat: number | null): number {
@@ -97,14 +99,15 @@ function bodyOf(snapshot: HeroSnapshot): HeroBody {
 }
 
 /** Состояние → внешний вид в городе. */
-export function heroLook(snapshot: HeroSnapshot, topMinutes: number): HeroLook {
-  const workHours = snapshot.workMinutes / 60
+export function heroLook(snapshot: HeroSnapshot, thresholds: WorkThresholds): HeroLook {
   return {
     body: bodyOf(snapshot),
-    outfit: outfitOf(snapshot, workStage(workHours)),
+    outfit: outfitOf(snapshot, wardrobeStage(snapshot.life.aspects.income)),
     scene: {
-      workHours,
-      lights: Math.min(1, snapshot.workMinutesOnDay / topMinutes),
+      workHours: snapshot.workMinutes / 60,
+      // Корень: первые недели работы уже заметны, полная сила — «отлично» каждый день.
+      drive: Math.sqrt(Math.min(1, snapshot.workMinutesRecent / DRIVE_WINDOW / thresholds.great)),
+      lights: Math.min(1, snapshot.workMinutesOnDay / thresholds.top),
       month: Number(snapshot.date.slice(5, 7)),
       life: snapshot.life,
     },

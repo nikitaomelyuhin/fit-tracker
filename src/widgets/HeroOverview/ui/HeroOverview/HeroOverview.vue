@@ -9,6 +9,7 @@
     <div :class="$style.side">
       <HeroTimeline />
       <BaseCard>
+        <HeroCompareBar :class="$style.compare" />
         <HeroStats :rows="store.rows" :other-date="store.otherDate" />
       </BaseCard>
     </div>
@@ -19,6 +20,7 @@
 import { HeroFigure } from '@/entities/Hero'
 import { BaseCard } from '@/shared/ui'
 import { useHeroOverviewStore } from '../../model/store'
+import HeroCompareBar from '../HeroCompareBar/HeroCompareBar.vue'
 import HeroStats from '../HeroStats/HeroStats.vue'
 import HeroTimeline from '../HeroTimeline/HeroTimeline.vue'
 
@@ -42,6 +44,10 @@ const store = useHeroOverviewStore()
 
 .side {
   gap: var(--space-m);
+}
+
+.compare {
+  margin-bottom: var(--space-s);
 }
 
 .title {
