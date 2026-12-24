@@ -158,17 +158,20 @@ function lifeAt(
     benchE1rm: benchMax,
     gymWeeksShare: past.length ? gymWeeksShare(past.map((set) => set.date), date) : null,
   })
-  const carStages = ['auto2m', 'q5', 'q8']
+  /** Номер самой высокой пройденной ступени; 0 — ни одной. */
+  const ladder = (key: string, stages: string[]) =>
+    stages.reduce((level, stage, i) => (reader.stageDone(key, stage) ? i + 1 : level), 0)
   return {
     overall: lifePercent(LIFE_ASPECTS, reader),
     aspects: Object.fromEntries(LIFE_ASPECTS.map((aspect) => [aspect.key, aspectPercent(aspect, reader)])) as Record<LifeAspectKey, number>,
     subscribers: reader.number('media.subscribers') ?? 0,
     team: reader.number('business.team') ?? 0,
-    trips: reader.number('living.trips') ?? 0,
     office: reader.stageDone('business.stages', 'office'),
     house: reader.stageDone('living.housing', 'house'),
-    renovated: reader.stageDone('living.housing', 'renovation'),
-    car: carStages.reduce((level, stage, i) => (reader.stageDone('living.carMine', stage) ? i + 1 : level), 0),
+    car: ladder('living.carMine', ['auto2m', 'q5', 'q8']),
+    wifeCar: ladder('living.carWife', ['rx', 'gle', 'cayenne']),
+    wife: reader.number('family.wife'),
+    child: reader.number('family.child'),
   }
 }
 

@@ -1,7 +1,7 @@
 <template>
   <div :class="$style.figure" role="img" :aria-label="label">
     <!-- Разметка собирается только нашим кодом из чисел — пользовательского текста в ней нет. -->
-    <svg :class="$style.layer" :viewBox="viewBox" aria-hidden="true" v-html="room" />
+    <svg :class="$style.layer" :viewBox="viewBox" aria-hidden="true" v-html="backdrop" />
     <svg :class="[$style.layer, $style.bear]" :viewBox="viewBox" aria-hidden="true" v-html="bear" />
   </div>
 </template>
@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, shallowRef, watch } from 'vue'
 import { drawBear } from '../../helpers/drawBear'
-import { drawRoom, ROOM } from '../../helpers/drawRoom'
+import { drawScene, drawStudio, heroPlace, SCENE } from '../../helpers/drawScene'
 import { mixBody } from '../../helpers/mixBody'
 import type { HeroLook } from '../../model/types'
 
@@ -18,10 +18,10 @@ const props = defineProps<{ look: HeroLook; label: string }>()
 /** Фигура перетекает между датами, а не прыгает — разница видна глазом. */
 const MORPH_MS = 260
 
-const viewBox = `${ROOM.x} ${ROOM.y} ${ROOM.width} ${ROOM.height}`
+const viewBox = `${SCENE.x} ${SCENE.y} ${SCENE.width} ${SCENE.height}`
 const body = shallowRef(props.look.body)
-const room = computed(() => drawRoom(props.look.scene))
-const bear = computed(() => drawBear(body.value, props.look.outfit))
+const backdrop = computed(() => (props.look.scene ? drawScene(props.look.scene) : drawStudio()))
+const bear = computed(() => `<g transform="${heroPlace(!props.look.scene)}">${drawBear(body.value, props.look.outfit)}</g>`)
 
 let frame = 0
 watch(
@@ -48,7 +48,7 @@ onUnmounted(() => cancelAnimationFrame(frame))
 <style module>
 .figure {
   position: relative;
-  aspect-ratio: 520 / 510;
+  aspect-ratio: 690 / 528;
   overflow: hidden;
   border-radius: var(--radius-l);
 }

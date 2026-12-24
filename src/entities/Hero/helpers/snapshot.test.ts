@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { HeroSource } from '../model/types'
 import { drawBear } from './drawBear'
-import { drawRoom } from './drawRoom'
+import { drawScene } from './drawScene'
 import { fatness, heroLook, workStage } from './look'
 import { heroSnapshot, historyStart, lifeValuesAt } from './snapshot'
 
@@ -115,11 +115,11 @@ describe('облик', () => {
       diaryDays: 4000,
       workMinutes: 9000 * 60,
       workStreak: 3000,
-      life: { ...base.life, overall: 100, subscribers: 5_000_000, team: 100, trips: 12, car: 3, house: true },
+      life: { ...base.life, overall: 100, subscribers: 5_000_000, team: 100, car: 3, wifeCar: 3, wife: 0, child: 100, house: true },
     }
     for (const snapshot of [base, empty, max, { ...max, energy: 0, bodyFat: 45 }]) {
-      const look = heroLook(snapshot)
-      expect(drawRoom(look.scene) + drawBear(look.body, look.outfit)).not.toMatch(/NaN|undefined|Infinity/)
+      const look = heroLook(snapshot, 360)
+      expect(drawScene(look.scene!) + drawBear(look.body, look.outfit)).not.toMatch(/NaN|undefined|Infinity/)
     }
   })
 })

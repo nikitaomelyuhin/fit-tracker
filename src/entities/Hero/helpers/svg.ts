@@ -4,7 +4,7 @@ export type Point = [x: number, y: number]
 /** Точка трубки: координаты и полуширина. */
 export type TubePoint = [x: number, y: number, radius: number]
 
-export const INK = '#38211f'
+export const INK = '#2a1a1c'
 
 const round = (value: number) => Math.round(value * 10) / 10
 
@@ -70,20 +70,31 @@ export function nextClipId(): string {
   return `hero-clip-${clipCounter}`
 }
 
-/** Деталь с обводкой и мягкой тенью справа снизу; inner рисуется внутри контура. */
+/** Смешать два цвета #rrggbb: 0 — первый, 1 — второй. */
+export function mixColor(from: string, to: string, share: number): string {
+  const channel = (color: string, at: number) => parseInt(color.slice(at, at + 2), 16)
+  return `#${[1, 3, 5]
+    .map((at) => Math.round(channel(from, at) + (channel(to, at) - channel(from, at)) * share).toString(16).padStart(2, '0'))
+    .join('')}`
+}
+
+/** Градиент сверху вниз (или наискосок); возвращает определение и ссылку на него. */
+export function gradient(stops: [offset: number, color: string, opacity?: number][], diagonal = false): { def: string; fill: string } {
+  const id = nextClipId()
+  const end = diagonal ? 'x1="0.1" y1="0" x2="0.75" y2="1"' : 'x1="0" y1="0" x2="0" y2="1"'
+  const body = stops.map(([offset, color, opacity = 1]) => `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`).join('')
+  return { def: `<linearGradient id="${id}" ${end}>${body}</linearGradient>`, fill: `url(#${id})` }
+}
+
+/** Деталь с тонким контуром: мягкий свет слева сверху, тень справа снизу; inner — внутри контура. */
 export function part(path: string, colors: readonly [string, string], options: { shift?: number; inner?: string } = {}): string {
   const id = nextClipId()
   const shift = options.shift ?? 9
+  const light = gradient([[0, mixColor(colors[0], '#ffffff', 0.16)], [0.45, colors[0]], [1, mixColor(colors[0], colors[1], 0.7)]], true)
   return (
-    `<path d="${path}" fill="${colors[1]}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
-    `<clipPath id="${id}"><path d="${path}"/></clipPath><g clip-path="url(#${id})">` +
-    `<path d="${path}" fill="${colors[0]}" transform="translate(${-shift} ${-shift * 0.7})"/>${options.inner ?? ''}</g>` +
-    `<path d="${path}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`
+    light.def +
+    `<clipPath id="${id}"><path d="${path}"/></clipPath><path d="${path}" fill="${colors[1]}"/><g clip-path="url(#${id})">` +
+    `<path d="${path}" fill="${light.fill}" transform="translate(${-shift} ${round(-shift * 0.6)})"/>${options.inner ?? ''}</g>` +
+    `<path d="${path}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>`
   )
-}
-
-/** Четырёхконечная искра. */
-export function spark(x: number, y: number, size: number): string {
-  const k = size - 2
-  return `<path d="M${x} ${y - size}q2 ${k} ${size} ${size}q${-k} 2 ${-size} ${size}q-2 ${-k} ${-size} ${-size}q${k} -2 ${size} ${-size}z" fill="#ffe27a"/>`
 }

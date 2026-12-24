@@ -44,12 +44,15 @@ export interface HeroLife {
   aspects: Record<LifeAspectKey, number>
   subscribers: number
   team: number
-  trips: number
   office: boolean
   house: boolean
-  renovated: boolean
-  /** Моя машина: 0 — старая, 1–3 — ступени. */
+  /** Моя машина: 0 — нынешняя, 1–3 — ступени. */
   car: number
+  /** Машина жены: 0 — нет, 1–3 — ступени. */
+  wifeCar: number
+  /** Проценты из «Семьи»; null — не задано. */
+  wife: number | null
+  child: number | null
 }
 
 /** Состояние на дату: только факты и посчитанное из них, без внешнего вида. */
@@ -80,10 +83,18 @@ export interface HeroSnapshot {
 }
 
 export type HeroWear =
-  | 'shorts' | 'tank' | 'tee' | 'longsleeve' | 'hoodie' | 'sweater' | 'shirt' | 'shirtTie' | 'blazer' | 'suit' | 'tuxedo'
-export type HeroPose = 'hang' | 'hips' | 'thumb' | 'flex' | 'cheer' | 'carry' | 'laptop'
-export type HeroProp = 'none' | 'dumbbell' | 'donut' | 'mug' | 'mic'
-export type HeroAccessory = 'headband' | 'glasses' | 'headphones' | 'scarf' | 'belt' | 'santa' | 'crown' | 'watch'
+  | 'shorts' | 'tank' | 'tee' | 'polo' | 'longsleeve' | 'hoodie' | 'shirt' | 'blazer' | 'suit' | 'tuxedo' | 'dress'
+export type HeroPose = 'hang' | 'hips' | 'thumb' | 'flex' | 'crossed' | 'pockets' | 'carry'
+
+/** Цвет и тень к нему. */
+export type HeroColors = readonly [string, string]
+
+/** Масть: у него, жены и сына разная. */
+export interface HeroCoat {
+  fur: HeroColors
+  belly: string
+  bellyShade: string
+}
 
 /** Плавная часть облика — между датами перетекает. */
 export interface HeroBody extends HeroMuscles {
@@ -92,37 +103,32 @@ export interface HeroBody extends HeroMuscles {
 }
 
 export interface HeroOutfit {
+  coat: HeroCoat
   wear: HeroWear
-  /** Основной цвет верха и тень к нему. */
-  top: [string, string]
-  bottom: [string, string]
+  top: HeroColors
+  bottom: HeroColors
   pose: HeroPose
-  prop: HeroProp
-  accessories: HeroAccessory[]
+  dumbbell: boolean
+  watch: boolean
+  /** Ресницы и украшения — у жены. */
+  lashes: boolean
+  /** Широкая улыбка вместо полуулыбки. */
   happy: boolean
-  sparkles: boolean
 }
 
-/** Комната: вещи копятся от данных. */
+/** Город вокруг: вещей мало, каждая крупная и что-то значит. */
 export interface HeroScene {
-  /** Ступень дела 0–9 по часам за всё время. */
-  stage: number
+  /** Часы дела: растит его башню и меняет свет над городом. */
   workHours: number
-  /** 0–5: насколько горит экран в этот день (уровень рабочего дня). */
-  screen: number
-  workoutDays: number
-  benchMax: number | null
-  diaryDays: number
-  weightLost: number
-  workStreak: number
-  energy: number
+  /** 0–1: сколько окон башни горит — по работе этого дня. */
+  lights: number
   month: number
-  isHoliday: boolean
   life: HeroLife
 }
 
 export interface HeroLook {
   body: HeroBody
   outfit: HeroOutfit
-  scene: HeroScene
+  /** null — студия без города: только фигура. */
+  scene: HeroScene | null
 }

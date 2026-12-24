@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { useCheatDayStore } from '@/entities/CheatDay'
 import { useDiaryEntryStore } from '@/entities/DiaryEntry'
 import { useExerciseStore } from '@/entities/Exercise'
-import { BODY_OUTFIT, heroLook, heroSnapshot, historyStart, type HeroLook, type HeroSnapshot, type HeroSource } from '@/entities/Hero'
+import { heroFigureLook, heroLook, heroSnapshot, historyStart, type HeroLook, type HeroSnapshot, type HeroSource } from '@/entities/Hero'
 import { useLifeValueStore } from '@/entities/LifeValue'
 import { bodyFatEstimator, useWeightLogStore } from '@/entities/WeightLog'
 import { useWorkEntryStore } from '@/entities/WorkEntry'
@@ -86,8 +86,7 @@ export const useHeroOverviewStore = defineStore('heroOverview', {
     },
 
     look(): HeroLook {
-      const look = heroLook(this.snapshot)
-      return this.view === 'body' ? { ...look, outfit: BODY_OUTFIT } : look
+      return this.view === 'body' ? heroFigureLook(this.snapshot) : heroLook(this.snapshot, this.source.thresholds.top)
     },
 
     title(): string {
