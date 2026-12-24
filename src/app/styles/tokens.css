@@ -70,6 +70,8 @@
   --duration-spin: 800ms;
   --duration-loop: 1s;
   --duration-shimmer: 1.4s;
+  /* Дыхание Героя. */
+  --duration-breath: 3.4s;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --press-scale: 0.97;
   --opacity-disabled: 0.5;

@@ -55,8 +55,9 @@ Deno.serve(async (req) => {
     work_projects: 'id',
     work_entries: 'id',
     work_settings: 'user_id',
-    // Раздел «Жизнь» (supabase/life.sql).
+    // Раздел «Жизнь» (supabase/life.sql и life_history.sql).
     life_values: 'id',
+    life_value_history: 'id',
   }
   const snapshot: Record<string, unknown> = {
     exportedAt: new Date().toISOString(),

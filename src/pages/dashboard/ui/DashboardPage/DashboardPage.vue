@@ -36,7 +36,7 @@
           <div :key="`${app}:${activeTab}`" :class="$style.content">
             <WorkTabContent v-if="app === 'work'" :tab="workTab" @log="sheets.openWork($event)" />
 
-            <LifeTabContent v-else-if="app === 'life'" />
+            <LifeTabContent v-else-if="app === 'life'" :tab="lifeTab" />
 
             <template v-else-if="activeTab === 'today'">
               <p :class="$style.todayDate">{{ todayTitle }}</p>
@@ -126,8 +126,7 @@
       </div>
     </div>
 
-    <!-- У «Жизни» одна вкладка — нижняя панель ей не нужна. -->
-    <DashboardBottomNav v-if="tabs.length > 1" :tabs="tabs" :active="activeTab" @select="selectTab" />
+    <DashboardBottomNav :tabs="tabs" :active="activeTab" @select="selectTab" />
 
     <BaseSheet :open="sheets.active === 'weight'" title="Вес" @close="sheets.close()">
       <AddWeightForm @saved="sheets.close()" />
@@ -173,7 +172,7 @@ import { today } from '@/shared/lib/today'
 import { useDashboardSyncStore } from '../../model/store'
 import { useDashboardSheetsStore } from '../../model/sheets'
 import { useDashboardAppStore } from '../../model/app'
-import type { AppKey, DashboardTab, DashboardTabKey, NutritionView, WorkTabKey } from '../../model/types'
+import type { AppKey, DashboardTab, DashboardTabKey, LifeTabKey, NutritionView, WorkTabKey } from '../../model/types'
 import { FIT_TABS, LIFE_TABS, NUTRITION_VIEWS, WORK_TABS } from '../../config/tabs'
 import { DASHBOARD_APPS } from '../../config/apps'
 import DashboardSidebar from '../DashboardSidebar/DashboardSidebar.vue'
@@ -200,7 +199,7 @@ const LifeTabContent = defineAsyncComponent(() => import('../LifeTabContent/Life
 const route = useRoute()
 const router = useRouter()
 
-/** Фитнес, работа или жизнь — по маршруту: /today…, /work/today…, /life/overview. */
+/** Фитнес, работа или жизнь — по маршруту: /today…, /work/today…, /life/hero…. */
 const app = computed<AppKey>(() => {
   if (route.name === 'work') return 'work'
   if (route.name === 'life') return 'life'
@@ -212,6 +211,7 @@ const activeTab = computed<DashboardTabKey>(
   () => (route.params.tab as DashboardTabKey) || 'today',
 )
 const workTab = computed(() => activeTab.value as WorkTabKey)
+const lifeTab = computed(() => activeTab.value as LifeTabKey)
 const activeTabLabel = computed(
   () => tabs.value.find((tab) => tab.key === activeTab.value)?.label ?? 'Fit Tracker',
 )

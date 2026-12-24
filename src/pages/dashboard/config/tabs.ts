@@ -16,7 +16,10 @@ export const WORK_TABS: DashboardTab<WorkTabKey>[] = [
   { key: 'projects', label: 'Проекты', icon: 'folder' },
 ]
 
-export const LIFE_TABS: DashboardTab<LifeTabKey>[] = [{ key: 'overview', label: 'Обзор', icon: 'compass' }]
+export const LIFE_TABS: DashboardTab<LifeTabKey>[] = [
+  { key: 'hero', label: 'Герой', icon: 'bear' },
+  { key: 'overview', label: 'Обзор', icon: 'compass' },
+]
 
 export const NUTRITION_VIEWS: { value: NutritionView; label: string }[] = [
   { value: 'diary', label: 'Рацион' },

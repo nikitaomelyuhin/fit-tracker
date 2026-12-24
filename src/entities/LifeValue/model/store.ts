@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { supabase } from '@/shared/supabase'
+import { fetchAllPages } from '@/shared/lib/fetchAllPages'
 import { todayISO } from '@/shared/lib/date'
 import type { LifeAutoSource } from '@/shared/types/life'
 import { currentBodyFatPct, useWeightLogStore } from '@/entities/WeightLog'
@@ -7,10 +8,21 @@ import { useWorkoutStore } from '@/entities/Workout'
 import { mapLifeValue } from '../helpers/mapLifeValue'
 import { stageValueKey } from '../helpers/progress'
 import { benchOneRepMax, gymWeeksShare } from '../helpers/autoValues'
-import type { LifeAutoValues, LifeValue, LifeValueChange, LifeValueReader, LifeValueRow } from './types'
+import { mapLifeValueHistory } from '../helpers/mapLifeValueHistory'
+import type {
+  LifeAutoValues,
+  LifeValue,
+  LifeValueChange,
+  LifeValueHistoryItem,
+  LifeValueHistoryRow,
+  LifeValueReader,
+  LifeValueRow,
+} from './types'
 
 interface State {
   items: LifeValue[]
+  /** Прошлые изменения по возрастанию времени; пусто, пока не выполнен supabase/life_history.sql. */
+  history: LifeValueHistoryItem[]
   loading: boolean
   error: string | null
   /** Таблицы life_values ещё нет — не выполнен supabase/life.sql. Остальное приложение при этом работает. */
@@ -38,7 +50,7 @@ export function makeLifeReader(values: Map<string, number>, auto: LifeAutoValues
  * helpers/progress: конфиг грузится только вместе с разделом, не в стартовом бандле.
  */
 export const useLifeValueStore = defineStore('lifeValue', {
-  state: (): State => ({ items: [], loading: false, error: null, tableMissing: false }),
+  state: (): State => ({ items: [], history: [], loading: false, error: null, tableMissing: false }),
 
   getters: {
     valueMap: (state): Map<string, number> => new Map(state.items.map((item) => [item.key, item.value])),
@@ -71,7 +83,21 @@ export const useLifeValueStore = defineStore('lifeValue', {
       if (this.tableMissing) this.items = []
       else if (error) this.error = error.message
       else this.items = (data as LifeValueRow[]).map(mapLifeValue)
+      if (!this.tableMissing) await this.loadHistory()
       this.loading = false
+    },
+
+    /** История нужна только Герою: нет таблицы или сети — раздел работает на текущих значениях. */
+    async loadHistory() {
+      const { data, error } = await fetchAllPages((from, to) =>
+        supabase
+          .from('life_value_history')
+          .select('key, value, changed_at')
+          .order('changed_at', { ascending: true })
+          .order('id')
+          .range(from, to),
+      )
+      if (!error) this.history = (data as LifeValueHistoryRow[]).map(mapLifeValueHistory)
     },
 
     /** Сохранить пачку изменений: числа — upsert по ключу, null — удалить значение. */
@@ -105,6 +131,11 @@ export const useLifeValueStore = defineStore('lifeValue', {
       for (const change of upserts) map.set(change.key, change.value)
       for (const key of removals) map.delete(key)
       this.items = [...map].map(([key, value]) => ({ key, value }))
+      // В базе изменение записал триггер; здесь — то же самое, чтобы не перезагружать.
+      if (this.history.length) {
+        const date = todayISO()
+        this.history.push(...changes.map(({ key, value }) => ({ key, value, date })))
+      }
       return true
     },
   },

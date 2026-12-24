@@ -3,7 +3,7 @@ import { readCache, writeCache } from '@/shared/lib/offlineCache'
 import type { AppKey } from './types'
 
 /** Стартовая страница каждого приложения. */
-const HOME_PATHS: Record<AppKey, string> = { fit: '/today', work: '/work/today', life: '/life/overview' }
+const HOME_PATHS: Record<AppKey, string> = { fit: '/today', work: '/work/today', life: '/life/hero' }
 
 const LAST_APP_KEY = 'last-app'
 

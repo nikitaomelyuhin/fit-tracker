@@ -28,3 +28,5 @@ export type AppIconName =
   | 'archive'
   | 'undo'
   | 'compass'
+  | 'bear'
+  | 'swap'

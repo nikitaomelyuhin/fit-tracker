@@ -12,6 +12,20 @@ export interface LifeValueRow {
   value: number | string
 }
 
+/** Прошлое изменение: с этой даты действовало value (null — значение убрали). */
+export interface LifeValueHistoryItem {
+  key: string
+  value: number | null
+  date: string // YYYY-MM-DD
+}
+
+/** Строка из таблицы Supabase life_value_history. */
+export interface LifeValueHistoryRow {
+  key: string
+  value: number | string | null
+  changed_at: string
+}
+
 /** Изменение при сохранении: null — убрать значение (пункт снова «не задан»). */
 export interface LifeValueChange {
   key: string

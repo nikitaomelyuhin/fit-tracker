@@ -10,5 +10,5 @@ export const DASHBOARD_APPS: DashboardApp[] = [
     homeTab: 'today',
   },
   { key: 'work', label: 'Работа', description: 'Часы по проектам, стрик', icon: 'briefcase', routeName: 'work', homeTab: 'today' },
-  { key: 'life', label: 'Жизнь', description: 'Аспекты жизни и цели', icon: 'compass', routeName: 'life', homeTab: 'overview' },
+  { key: 'life', label: 'Жизнь', description: 'Герой, аспекты и цели', icon: 'compass', routeName: 'life', homeTab: 'hero' },
 ]

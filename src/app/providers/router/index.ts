@@ -22,9 +22,9 @@ const routes: RouteRecordRaw[] = [
     component: DashboardPage,
     meta: { requiresAuth: true },
   },
-  { path: '/life', redirect: '/life/overview' },
+  { path: '/life', redirect: '/life/hero' },
   {
-    path: '/life/:tab(overview)',
+    path: '/life/:tab(hero|overview)',
     name: 'life',
     component: DashboardPage,
     meta: { requiresAuth: true },

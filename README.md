@@ -34,6 +34,12 @@
 Структура — аспекты, точки, веса — в `src/shared/config/life.ts`; введённые значения —
 в таблице `life_values` (создаёт `supabase/life.sql`).
 
+**Герой** (первая вкладка «Жизни») — медведь, который рисуется из данных приложения на любую дату:
+живот — от % жира, каждая группа мышц — от своих упражнений, лицо и осанка — от последних 7 дней,
+одежда и отделка комнаты — от часов работы, вещи вокруг — от веса, жима, дневника, стрика и аспектов.
+Расчёт — `src/entities/Hero/helpers/snapshot.ts`, внешний вид — `look.ts`, рисунок — `drawBear.ts` и `drawRoom.ts`.
+Чтобы аспекты «Жизни» тоже перематывались по датам, один раз выполни `supabase/life_history.sql`.
+
 ## Запуск локально
 
 1. Установить зависимости:
@@ -42,7 +48,7 @@
    ```
 2. Создать бесплатный проект на [supabase.com](https://supabase.com).
 3. В Supabase → **SQL Editor** выполнить `supabase/schema.sql` (создаст таблицы + RLS), затем
-   `supabase/exercises.sql`, `supabase/work.sql` (раздел «Работа») и `supabase/life.sql` (раздел «Жизнь»).
+   `supabase/exercises.sql`, `supabase/work.sql` (раздел «Работа»), `supabase/life.sql` (раздел «Жизнь») и `supabase/life_history.sql` (история «Жизни» для Героя).
 4. Скопировать `.env.example` → `.env` и вписать из Supabase → Project Settings → API:
    ```
    VITE_SUPABASE_URL=...

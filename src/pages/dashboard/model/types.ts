@@ -5,7 +5,7 @@ export type AppKey = 'fit' | 'work' | 'life'
 
 export type FitTabKey = 'today' | 'nutrition' | 'workouts' | 'progress' | 'photos'
 export type WorkTabKey = 'today' | 'history' | 'weeks' | 'charts' | 'projects'
-export type LifeTabKey = 'overview'
+export type LifeTabKey = 'hero' | 'overview'
 export type DashboardTabKey = FitTabKey | WorkTabKey | LifeTabKey
 
 export interface DashboardTab<K extends DashboardTabKey = DashboardTabKey> {
