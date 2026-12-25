@@ -4,7 +4,8 @@ import { deleteWithUndo } from '@/shared/lib/toast'
 import { projectColorToken } from '@/shared/config/work'
 import { mapWorkProject } from '../helpers/mapWorkProject'
 import { nextProjectColor } from '../helpers/nextProjectColor'
-import type { WorkProject, WorkProjectRow } from './types'
+import { stagesTotal } from '../helpers/stages'
+import type { WorkProject, WorkProjectRow, WorkStage } from './types'
 
 interface State {
   items: WorkProject[]
@@ -112,6 +113,18 @@ export const useWorkProjectStore = defineStore('workProject', {
       return this.patch(id, { goal_minutes: goalMinutes })
     },
 
+    /** Разбить на уровни; цель проекта становится их суммой. */
+    async setStages(id: string, stages: WorkStage[]): Promise<boolean> {
+      this.error = null
+      return this.patch(id, { stages, goal_minutes: stagesTotal(stages) })
+    },
+
+    /** Убрать уровни и оставить одну общую цель (или никакой). */
+    async clearStages(id: string, goalMinutes: number | null): Promise<boolean> {
+      this.error = null
+      return this.patch(id, { stages: [], goal_minutes: goalMinutes })
+    },
+
     /** В архив и обратно. Из архива проект возвращается со своим цветом, если тот не занят. */
     async setArchived(id: string, archived: boolean): Promise<boolean> {
       this.error = null
@@ -125,7 +138,7 @@ export const useWorkProjectStore = defineStore('workProject', {
 
     async patch(
       id: string,
-      patch: Partial<Pick<WorkProjectRow, 'name' | 'color' | 'archived' | 'goal_minutes'>>,
+      patch: Partial<Pick<WorkProjectRow, 'name' | 'color' | 'archived' | 'goal_minutes' | 'stages'>>,
     ): Promise<boolean> {
       const { data, error } = await supabase.from('work_projects').update(patch).eq('id', id).select().single()
       if (error) {

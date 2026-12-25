@@ -151,6 +151,8 @@
   --level-scale-height: 10px;
   --app-menu-width: 280px;
   --duration-input-width: 96px;
+  /* Название уровня проекта: уже — часы переносятся на строку ниже. */
+  --stage-name-min-width: 180px;
   --share-bar-height: 6px;
   /* Полоска недели в списке недель: сегменты проектов с щелью между ними. */
   --week-bar-height: 10px;

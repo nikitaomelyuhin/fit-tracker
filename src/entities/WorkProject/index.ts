@@ -1,3 +1,5 @@
 export { useWorkProjectStore } from './model/store'
 export { goalForecastDays, goalProgress, parseProjectGoal } from './helpers/goal'
-export type { WorkGoalProgress, WorkProject } from './model/types'
+export { stageProgress, stagesTotal } from './helpers/stages'
+export { default as WorkStageList } from './ui/WorkStageList/WorkStageList.vue'
+export type { WorkGoalProgress, WorkProject, WorkStage, WorkStageProgress } from './model/types'

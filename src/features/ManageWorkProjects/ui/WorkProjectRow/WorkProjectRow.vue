@@ -2,36 +2,7 @@
   <li :class="[$style.row, row.project.archived && $style.archived]">
     <ColorSwatch :token="row.colorToken" :class="$style.swatch" />
 
-    <form v-if="editing" :class="$style.editForm" @submit.prevent="emit('save')">
-      <span :class="$style.editName">
-        <BaseTextField
-          :model-value="editName"
-          aria-label="Название проекта"
-          enterkeyhint="done"
-          autofocus
-          @update:model-value="emit('update:editName', $event)"
-        />
-      </span>
-      <span :class="$style.goalInput">
-        <span :class="$style.unit">Цель</span>
-        <BaseTextField
-          :model-value="editGoal"
-          aria-label="Цель, часов всего"
-          placeholder="нет"
-          inputmode="decimal"
-          enterkeyhint="done"
-          @update:model-value="emit('update:editGoal', $event)"
-        />
-        <span :class="$style.unit">ч</span>
-      </span>
-      <BaseButton type="submit" variant="ghost" aria-label="Сохранить" :disabled="!canSave">
-        <AppIcon name="check" />
-      </BaseButton>
-      <BaseButton variant="ghost" aria-label="Отменить" @click="emit('cancel')">
-        <AppIcon name="close" />
-      </BaseButton>
-      <p v-if="goalError" :class="$style.error">{{ goalError }}</p>
-    </form>
+    <WorkProjectEditForm v-if="editing" />
 
     <template v-else>
       <div :class="$style.text">
@@ -40,8 +11,9 @@
           <AppIcon v-if="row.goal?.reached" name="check" />
           {{ summary }}
         </span>
+        <WorkStageList v-if="row.stages.length" :stages="row.stages" :token="row.colorToken" :class="$style.stages" />
         <GoalProgressBar
-          v-if="row.goal"
+          v-else-if="row.goal"
           :percent="row.goal.percent"
           :token="row.colorToken"
           :aria-label="`Цель «${row.project.name}»`"
@@ -53,7 +25,7 @@
           v-if="!row.project.archived"
           type="button"
           :class="$style.iconButton"
-          aria-label="Изменить название и цель"
+          aria-label="Изменить название, цель и уровни"
           @click="emit('edit')"
         >
           <AppIcon name="edit" />
@@ -76,25 +48,19 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AppIcon, BaseButton, BaseTextField, ColorSwatch, GoalProgressBar } from '@/shared/ui'
+import { AppIcon, BaseButton, ColorSwatch, GoalProgressBar } from '@/shared/ui'
+import { WorkStageList } from '@/entities/WorkProject'
 import { formatHours } from '@/shared/lib/duration'
 import type { WorkProjectRowView } from '../../model/types'
+import WorkProjectEditForm from '../WorkProjectEditForm/WorkProjectEditForm.vue'
 
 const props = defineProps<{
   row: WorkProjectRowView
   editing: boolean
-  editName: string
-  editGoal: string
-  goalError: string | null
-  canSave: boolean
 }>()
 
 const emit = defineEmits<{
-  'update:editName': [string]
-  'update:editGoal': [string]
   edit: []
-  save: []
-  cancel: []
   archive: []
   remove: []
 }>()
@@ -163,6 +129,10 @@ const summary = computed(() => {
   margin-top: var(--space-2xs);
 }
 
+.stages {
+  margin-top: var(--space-s);
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -193,44 +163,5 @@ const summary = computed(() => {
   .icon-button:hover {
     color: var(--text-primary);
   }
-}
-
-/* Правка: название на всю ширину, ниже — цель и кнопки. */
-.edit-form {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xs) 0;
-}
-
-.edit-name {
-  grid-column: 1 / -1;
-}
-
-.goal-input {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-width: 0;
-}
-
-.goal-input > label {
-  width: var(--duration-input-width);
-  flex-shrink: 0;
-}
-
-.unit {
-  font-size: var(--font-size-s);
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.error {
-  grid-column: 1 / -1;
-  font-size: var(--font-size-s);
-  color: var(--danger);
 }
 </style>

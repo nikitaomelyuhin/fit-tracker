@@ -22,6 +22,12 @@ create table if not exists public.work_projects (
 alter table public.work_projects
   add column if not exists goal_minutes int check (goal_minutes between 1 and 600000);
 
+-- stages: уровни проекта по порядку — [{"name": "Начало", "minutes": 3000}, …].
+-- Часы проекта заполняют их сверху вниз. [] — проект без уровней. Если уровни есть,
+-- goal_minutes равен их сумме. Колонка добавлена позже — достаточно выполнить только её.
+alter table public.work_projects
+  add column if not exists stages jsonb not null default '[]'::jsonb check (jsonb_typeof(stages) = 'array');
+
 -- ── Записи часов (много строк на дату) ────────────────────
 -- Удалили проект — записи остаются, но уже «без проекта».
 create table if not exists public.work_entries (

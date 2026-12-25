@@ -8,13 +8,14 @@
           {{ formatHours(row.progress.doneMinutes) }} из {{ formatHours(row.progress.goalMinutes) }} ч
         </span>
       </div>
-      <GoalProgressBar :percent="row.progress.percent" :token="row.colorToken" :aria-label="`Цель «${row.name}»`" />
+      <WorkStageList v-if="row.stages.length" :stages="row.stages" :token="row.colorToken" />
+      <GoalProgressBar v-else :percent="row.progress.percent" :token="row.colorToken" :aria-label="`Цель «${row.name}»`" />
       <p v-if="row.progress.reached" :class="[$style.note, $style.noteReached]">
         <AppIcon name="check" />
         Цель выполнена{{ row.progress.overMinutes >= 6 ? `, +${formatHours(row.progress.overMinutes)} ч сверх` : '' }}
       </p>
       <p v-else :class="$style.note">
-        Осталось {{ formatHours(row.progress.remainingMinutes) }} ч<template v-if="row.forecastLabel">
+        {{ row.stages.length ? 'До следующего уровня' : 'Осталось' }} {{ formatHours(row.remainingMinutes) }} ч<template v-if="row.forecastLabel">
           · {{ row.forecastLabel }}</template
         >
       </p>
@@ -24,6 +25,7 @@
 
 <script setup lang="ts">
 import { AppIcon, ColorSwatch, GoalProgressBar } from '@/shared/ui'
+import { WorkStageList } from '@/entities/WorkProject'
 import { formatHours } from '@/shared/lib/duration'
 import { useWorkProjectGoalsStore } from '../../model/store'
 

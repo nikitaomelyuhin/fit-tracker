@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { goalForecastDays, goalProgress, useWorkProjectStore } from '@/entities/WorkProject'
+import { goalForecastDays, goalProgress, stageProgress, useWorkProjectStore } from '@/entities/WorkProject'
 import { useWorkEntryStore } from '@/entities/WorkEntry'
 import { projectColorToken, WORK_GOAL_PACE_DAYS } from '@/shared/config/work'
 import { addDays } from '@/shared/lib/date'
@@ -28,15 +28,21 @@ export const useWorkProjectGoalsStore = defineStore('workProjectGoals', {
       const recent = entries.projectTotals(addDays(today.value, -(WORK_GOAL_PACE_DAYS - 1)), today.value)
       const rows: WorkProjectGoalRow[] = []
       for (const project of useWorkProjectStore().active) {
-        const progress = goalProgress(entries.totalForProject(project.id), project.goalMinutes)
+        const done = entries.totalForProject(project.id)
+        const progress = goalProgress(done, project.goalMinutes)
         if (!progress) continue
+        const stages = stageProgress(done, project.stages)
+        // С уровнями ближайшая цель — конец текущего, а не всего проекта.
+        const remainingMinutes = stages.find((stage) => stage.current)?.progress.remainingMinutes ?? progress.remainingMinutes
         const recentMinutes = recent.find((total) => total.projectId === project.id)?.minutes ?? 0
         rows.push({
           id: project.id,
           name: project.name,
           colorToken: projectColorToken(project.color),
           progress,
-          forecastLabel: forecastLabel(goalForecastDays(progress.remainingMinutes, recentMinutes, WORK_GOAL_PACE_DAYS)),
+          stages,
+          remainingMinutes,
+          forecastLabel: forecastLabel(goalForecastDays(remainingMinutes, recentMinutes, WORK_GOAL_PACE_DAYS)),
         })
       }
       return rows.sort(

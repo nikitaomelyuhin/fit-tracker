@@ -19,7 +19,7 @@
         Добавить
       </BaseButton>
       <p :class="[$style.goalHint, store.formGoalError && $style.goalError]">
-        {{ store.formGoalError ?? 'Цель — сколько часов всего отвести на проект. Можно не ставить.' }}
+        {{ store.formGoalError ?? 'Цель можно не ставить. Разбить проект на уровни — карандаш у проекта.' }}
       </p>
     </form>
 
@@ -29,15 +29,7 @@
         :key="row.project.id"
         :row="row"
         :editing="store.editingId === row.project.id"
-        :edit-name="store.editName"
-        :edit-goal="store.editGoal"
-        :goal-error="store.editGoalError"
-        :can-save="store.canSaveEdit"
-        @update:edit-name="store.editName = $event"
-        @update:edit-goal="store.editGoal = $event"
         @edit="store.startEdit(row.project)"
-        @save="store.saveEdit()"
-        @cancel="store.cancelEdit()"
         @archive="store.toggleArchive(row.project)"
         @remove="store.remove(row.project.id)"
       />
@@ -58,10 +50,6 @@
           :key="row.project.id"
           :row="row"
           :editing="false"
-          edit-name=""
-          edit-goal=""
-          :goal-error="null"
-          :can-save="false"
           @archive="store.toggleArchive(row.project)"
           @remove="store.remove(row.project.id)"
         />

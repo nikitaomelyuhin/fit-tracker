@@ -10,7 +10,7 @@ vi.mock('@/shared/supabase', () => ({ supabase: {} }))
 const TODAY = todayISO()
 
 function project(id: string, goalHours: number | null, archived = false) {
-  return { id, name: id, color: 0, archived, goalMinutes: goalHours == null ? null : goalHours * 60 }
+  return { id, name: id, color: 0, archived, goalMinutes: goalHours == null ? null : goalHours * 60, stages: [] }
 }
 
 describe('Цели проектов', () => {
@@ -43,6 +43,20 @@ describe('Цели проектов', () => {
     ]
     // Сделано 33 ч, осталось 7 ч, темп 7 ч / 28 дней = 15 мин в день → 28 дней ≈ 4 недели.
     expect(useWorkProjectGoalsStore().rows[0].forecastLabel).toBe('≈ 4 недели в текущем темпе')
+  })
+
+  it('с уровнями остаток и прогноз — до конца текущего уровня', () => {
+    const stages = [
+      { name: 'Начало', minutes: 5 * 60 },
+      { name: 'Средний', minutes: 9 * 60 },
+      { name: 'Топ', minutes: 100 * 60 },
+    ]
+    useWorkProjectStore().items = [{ ...project('speech', 114), stages }]
+    useWorkEntryStore().items = [{ id: 'a', date: TODAY, projectId: 'speech', minutes: 7 * 60, note: null }]
+    const [row] = useWorkProjectGoalsStore().rows
+    expect(row.stages.map((stage) => stage.current)).toEqual([false, true, false])
+    expect(row.remainingMinutes).toBe(7 * 60)
+    expect(row.forecastLabel).toBe('≈ 4 недели в текущем темпе')
   })
 
   it('без целей карточки нет', () => {

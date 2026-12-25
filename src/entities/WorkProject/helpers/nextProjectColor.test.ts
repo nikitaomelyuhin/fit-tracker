@@ -3,7 +3,7 @@ import { nextProjectColor } from './nextProjectColor'
 import type { WorkProject } from '../model/types'
 
 function project(color: number | null, archived = false): WorkProject {
-  return { id: `p${color}`, name: `p${color}`, color, archived, goalMinutes: null }
+  return { id: `p${color}`, name: `p${color}`, color, archived, goalMinutes: null, stages: [] }
 }
 
 describe('цвет нового проекта', () => {

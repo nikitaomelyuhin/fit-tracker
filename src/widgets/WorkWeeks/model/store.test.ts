@@ -22,8 +22,8 @@ describe('Итоги недель', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     useWorkProjectStore().items = [
-      { id: 'site', name: 'Сайт', color: 0, archived: false, goalMinutes: null },
-      { id: 'app', name: 'Приложение', color: 1, archived: false, goalMinutes: null },
+      { id: 'site', name: 'Сайт', color: 0, archived: false, goalMinutes: null, stages: [] },
+      { id: 'app', name: 'Приложение', color: 1, archived: false, goalMinutes: null, stages: [] },
     ]
   })
 

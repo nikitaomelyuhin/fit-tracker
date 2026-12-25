@@ -44,8 +44,8 @@ describe('Форма записи часов', () => {
 
   it('по умолчанию предлагает проект последней записи, но не архивный', () => {
     useWorkProjectStore().items = [
-      { id: 'site', name: 'Сайт', color: 0, archived: false, goalMinutes: null },
-      { id: 'old', name: 'Старый', color: 1, archived: true, goalMinutes: null },
+      { id: 'site', name: 'Сайт', color: 0, archived: false, goalMinutes: null, stages: [] },
+      { id: 'old', name: 'Старый', color: 1, archived: true, goalMinutes: null, stages: [] },
     ]
     const entries = useWorkEntryStore()
     entries.items = [{ id: 'a', date: TODAY, projectId: 'site', minutes: 60, note: null }]
@@ -59,7 +59,7 @@ describe('Форма записи часов', () => {
   })
 
   it('показывает, сколько станет по цели проекта вместе с введённым', () => {
-    useWorkProjectStore().items = [{ id: 'site', name: 'Сайт', color: 0, archived: false, goalMinutes: 40 * 60 }]
+    useWorkProjectStore().items = [{ id: 'site', name: 'Сайт', color: 0, archived: false, goalMinutes: 40 * 60, stages: [] }]
     // 39 ч накоплено раньше (за сегодня ничего — иначе упрёмся в «24 часа в сутках»).
     useWorkEntryStore().items = [{ id: 'a', date: '2026-01-10', projectId: 'site', minutes: 39 * 60, note: null }]
     const form = useLogWorkTimeStore()
@@ -73,6 +73,20 @@ describe('Форма записи часов', () => {
 
     form.setProject(NO_PROJECT)
     expect(form.projectGoal).toBeNull()
+  })
+
+  it('с уровнями показывает текущий уровень и видит, что введённое его закрывает', () => {
+    const stages = [
+      { name: 'Начало', minutes: 50 * 60 },
+      { name: 'Средний', minutes: 100 * 60 },
+    ]
+    useWorkProjectStore().items = [{ id: 'a', name: 'Речь', color: 0, archived: false, goalMinutes: 150 * 60, stages }]
+    useWorkEntryStore().items = [{ id: 'e', date: '2026-01-10', projectId: 'a', minutes: 49 * 60, note: null }]
+    const form = useLogWorkTimeStore()
+    form.setProject('a')
+    expect(form.projectStage).toMatchObject({ name: 'Начало', progress: { doneMinutes: 49 * 60, reached: false } })
+    form.form.hours = '2'
+    expect(form.projectStage).toMatchObject({ name: 'Начало', progress: { doneMinutes: 50 * 60, reached: true } })
   })
 
   it('без проектов — запись без проекта, чипов нет', () => {

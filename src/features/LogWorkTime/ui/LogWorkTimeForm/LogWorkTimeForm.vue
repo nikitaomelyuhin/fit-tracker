@@ -11,7 +11,14 @@
         aria-label="Проект"
         @update:model-value="store.setProject($event)"
       />
-      <p v-if="store.projectGoal" :class="[$style.hint, store.projectGoal.reached && $style.reached]">
+      <p v-if="store.projectStage" :class="[$style.hint, store.projectStage.progress.reached && $style.reached]">
+        {{ store.projectStage.name }}: {{ store.totalMinutes && !store.durationError ? 'станет ' : '' }}
+        {{ formatHours(store.projectStage.progress.doneMinutes) }} из
+        {{ formatHours(store.projectStage.progress.goalMinutes) }} ч{{
+          store.projectStage.progress.reached ? ' — пройден' : ''
+        }}
+      </p>
+      <p v-else-if="store.projectGoal" :class="[$style.hint, store.projectGoal.reached && $style.reached]">
         Цель проекта: {{ store.totalMinutes && !store.durationError ? 'станет ' : '' }}
         {{ formatHours(store.projectGoal.doneMinutes) }} из {{ formatHours(store.projectGoal.goalMinutes) }} ч{{
           store.projectGoal.reached ? ' — выполнена' : ''
